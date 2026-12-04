@@ -19,6 +19,9 @@ final class IndexNow
     public const API = 'https://api.indexnow.org/indexnow';
     public const MAX_URLS = 10000;
 
+    /** Raison du dernier échec (statut et réponse de l'API, ou erreur réseau), affichée à l'admin. */
+    private ?string $derniereErreur = null;
+
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
@@ -37,10 +40,12 @@ final class IndexNow
     }
 
     /**
-     * @param list<string> $urls adresses absolues, toutes du même domaine
+     * @param list<string> $urls  adresses absolues, toutes du même domaine
+     * @param float        $delai secondes : court pour les signalements automatiques, plus long pour le bouton de l'admin
      */
-    public function soumettre(array $urls, string $urlCle): bool
+    public function soumettre(array $urls, string $urlCle, float $delai = 5): bool
     {
+        $this->derniereErreur = null;
         $urls = array_slice(array_values(array_unique($urls)), 0, self::MAX_URLS);
         if (!$this->estActive() || [] === $urls) {
             return false;
@@ -54,10 +59,12 @@ final class IndexNow
                     'keyLocation' => $urlCle,
                     'urlList' => $urls,
                 ],
-                'timeout' => 5,
+                'timeout' => $delai,
+                'max_duration' => $delai * 2,
             ]);
             $statut = $reponse->getStatusCode();
         } catch (\Throwable $erreur) {
+            $this->derniereErreur = 'Bing injoignable : '.$erreur->getMessage();
             $this->logger->warning('IndexNow indisponible.', ['erreur' => $erreur->getMessage()]);
 
             return false;
@@ -69,8 +76,15 @@ final class IndexNow
 
             return true;
         }
-        $this->logger->warning('IndexNow a refusé la soumission.', ['statut' => $statut]);
+        $detail = trim(mb_substr(strip_tags($reponse->getContent(false)), 0, 200));
+        $this->derniereErreur = \sprintf('Bing a répondu %d%s', $statut, '' === $detail ? '' : ' : '.$detail);
+        $this->logger->warning('IndexNow a refusé la soumission.', ['statut' => $statut, 'detail' => $detail]);
 
         return false;
+    }
+
+    public function derniereErreur(): ?string
+    {
+        return $this->derniereErreur;
     }
 }

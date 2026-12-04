@@ -114,10 +114,10 @@ final class ReglagesController extends AbstractController
         }
 
         $urls = $this->pages->urls();
-        if ($this->indexNow->soumettre($urls, $this->pages->urlCleIndexNow())) {
+        if ($this->indexNow->soumettre($urls, $this->pages->urlCleIndexNow(), 20)) {
             $this->addFlash('success', \sprintf('%d pages signalées à Bing (IndexNow). Elles seront relues dans les prochaines heures.', \count($urls)));
         } else {
-            $this->addFlash('danger', 'Signalement impossible pour le moment. Réessayez plus tard.');
+            $this->addFlash('danger', 'Signalement impossible pour le moment ('.($this->indexNow->derniereErreur() ?? 'raison inconnue').'). Réessayez plus tard.');
         }
 
         return $this->redirectToRoute('admin_reglages_index');
