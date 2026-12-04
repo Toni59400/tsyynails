@@ -1,0 +1,79 @@
+{% extends 'site/conseils/_article.html.twig' %}
+
+{% set gel = tarifs['gel-demi-capsules'] %}
+{% set gel_x = tarifs['gel-x'] %}
+{% set gainage = tarifs['gainage'] %}
+
+{% block chapeau %}
+    Vous voulez des ongles plus longs, ou simplement des ongles naturels plus solides ?
+    Gel sur demi-capsules, Gel-X ou gainage : voici les différences pour choisir la technique qui vous va.
+{% endblock %}
+
+{% block article %}
+    <h2>En bref</h2>
+    <div class="tableau-defilant">
+        <table>
+            <thead>
+                <tr><th scope="col"></th><th scope="col">Gainage</th><th scope="col">Gel sur demi-capsules</th><th scope="col">Gel-X</th></tr>
+            </thead>
+            <tbody>
+                <tr><th scope="row">Rallonge l'ongle</th><td>Non</td><td>Oui</td><td>Oui</td></tr>
+                <tr><th scope="row">Idéal pour</th><td>Ongles fragiles qui cassent</td><td>Forme et longueur sur mesure</td><td>Longueur légère et naturelle</td></tr>
+                <tr><th scope="row">Tenue</th><td>3 à 4 semaines</td><td>3 à 4 semaines</td><td>3 à 4 semaines</td></tr>
+                <tr><th scope="row">Entretien</th><td>Remplissage</td><td>Remplissage</td><td>Remplissage</td></tr>
+                <tr><th scope="row">Prix</th>
+                    <td>{{ gainage ? gainage.prixCentimes|euros : '—' }}</td>
+                    <td>{{ gel ? gel.prixCentimes|euros : '—' }}</td>
+                    <td>{{ gel_x ? gel_x.prixCentimes|euros : '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Le gainage : renforcer l'ongle naturel</h2>
+    <p>
+        Le gainage recouvre votre ongle naturel d'une fine couche de gel, <strong>sans le rallonger</strong>.
+        Il le protège et le rigidifie : idéal si vos ongles se dédoublent ou cassent avant d'avoir pu pousser.
+        Il tient <strong>3 à 4 semaines</strong>, puis on fait un remplissage pour combler la repousse.
+    </p>
+
+    <h2>Le gel sur demi-capsules : la longueur sur mesure</h2>
+    <p>
+        Une demi-capsule est collée au bout de l'ongle pour créer la longueur, puis le gel est sculpté sur l'ensemble de l'ongle.
+        On choisit ensemble la <strong>forme et la longueur</strong> : amande, carrée, ballerine…
+        La pose tient <strong>3 à 4 semaines</strong>, avec un remplissage toutes les 3 à 4 semaines.
+    </p>
+
+    <h2>Le Gel-X : léger et rapide</h2>
+    <p>
+        Le Gel-X utilise des capsules souples en gel qui couvrent tout l'ongle, fixées avec du gel et durcies sous la lampe.
+        Le rendu est <strong>fin, léger et naturel</strong>, et la pose est rapide.
+        Comme le gel, il tient <strong>3 à 4 semaines</strong>, avec un remplissage toutes les 3 à 4 semaines.
+    </p>
+
+    <h2>Comment choisir ?</h2>
+    <ul>
+        <li><strong>Vos ongles cassent, vous voulez les garder courts ou les laisser pousser</strong> : le gainage.</li>
+        <li><strong>Vous voulez une forme et une longueur précises</strong> : le gel sur demi-capsules.</li>
+        <li><strong>Vous voulez de la longueur avec un rendu léger</strong> : le Gel-X.</li>
+        <li><strong>Vous voulez seulement de la couleur sur vos ongles</strong> : le <a href="{{ path('app_conseil', {slug: 'guide-semi-permanent'}) }}">semi-permanent</a>.</li>
+    </ul>
+    <p>Vous hésitez ? Au rendez-vous, je regarde vos ongles et je vous conseille la technique la plus adaptée.</p>
+
+    <h2>Remplissage et dépose</h2>
+    <p>
+        Toutes les 3 à 4 semaines, le remplissage comble la repousse et redonne de la solidité
+        {%- if tarifs['remplissage'] %} ({{ tarifs['remplissage'].prixCentimes|euros }}){% endif %}.
+        Pour changer de technique ou faire une pause, la dépose se fait toujours au salon, à la ponceuse et par trempage, sans abîmer l'ongle
+        {%- if tarifs['depose-complete'] %} ({{ tarifs['depose-complete'].prixCentimes|euros }}){% endif %}.
+    </p>
+
+    <h2>Les tarifs à {{ salon.ville }}</h2>
+    <ul>
+        {% for prestation in [gainage, gel, gel_x, tarifs['remplissage'], tarifs['depose-pose-gel-demi-capsules'], tarifs['depose-pose-gel-x']] %}
+            {% if prestation %}
+                <li><a href="{{ path('app_prestation', {slug: prestation.slug}) }}">{{ prestation.nom }}</a> : {{ prestation.prixCentimes|euros }}, {{ prestation.dureeMinutes|duree }}</li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    <p>Envie d'une décoration en plus ? Découvrez le <a href="{{ path('app_nail_art') }}">nail art</a>.</p>
+{% endblock %}

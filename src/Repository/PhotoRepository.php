@@ -45,6 +45,26 @@ class PhotoRepository extends ServiceEntityRepository
     }
 
     /**
+     * Photos publiées choisies pour illustrer une page, dans l'ordre donné ; une photo supprimée ou masquée est ignorée.
+     *
+     * @param list<int> $ids
+     *
+     * @return list<Photo>
+     */
+    public function findPublieesParIds(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+        $trouvees = [];
+        foreach ($this->findBy(['id' => $ids, 'publiee' => true]) as $photo) {
+            $trouvees[(int) $photo->getId()] = $photo;
+        }
+
+        return array_values(array_filter(array_map(static fn (int $id): ?Photo => $trouvees[$id] ?? null, $ids)));
+    }
+
+    /**
      * Photos publiées rangées par prestation (page des tarifs).
      *
      * @return array<int, list<Photo>> photos par identifiant de prestation

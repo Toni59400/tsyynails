@@ -1,0 +1,38 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Conseils ongles : semi-permanent, gel, entretien · {{ salon.nom }}, {{ salon.ville }}{% endblock %}
+{% block description %}Les conseils de {{ salon.nom }}, prothésiste ongulaire à {{ salon.ville }} : guide du semi-permanent, gel, Gel-X ou gainage, entretien et santé des ongles, nail art.{% endblock %}
+
+{% set etapes_ariane = {'Accueil': url('app_accueil'), 'Conseils': url('app_conseils')} %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_fil_ariane(etapes_ariane) }}</script>
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page">
+        {{ include('site/_fil_ariane.html.twig', {etapes: etapes_ariane}) }}
+        <h1>Conseils et guides</h1>
+        <p class="page__intro">Choisir sa pose, la faire durer, prendre soin de ses ongles naturels : mes réponses aux questions que vous me posez le plus souvent.</p>
+
+        <ul class="cartes-conseils">
+            {% for slug, article in articles %}
+                <li class="carte-conseil">
+                    {% if article.photo %}
+                        <img class="carte-conseil__photo" src="{{ asset('uploads/galerie/' ~ article.photo.fichier) }}" alt="" width="600" height="400" loading="lazy" decoding="async">
+                    {% endif %}
+                    <h2 class="carte-conseil__titre"><a href="{{ path('app_conseil', {slug: slug}) }}">{{ article.titre }}</a></h2>
+                    <p>{{ article.description }}</p>
+                </li>
+            {% endfor %}
+            <li class="carte-conseil">
+                {% if photo_nail_art %}
+                    <img class="carte-conseil__photo" src="{{ asset('uploads/galerie/' ~ photo_nail_art.fichier) }}" alt="" width="600" height="400" loading="lazy" decoding="async">
+                {% endif %}
+                <h2 class="carte-conseil__titre"><a href="{{ path('app_nail_art') }}">Nail art à {{ salon.ville }}</a></h2>
+                <p>French, babyboomer, chrome, strass, dessins : les styles, les options et leurs tarifs.</p>
+            </li>
+        </ul>
+    </div>
+{% endblock %}

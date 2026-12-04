@@ -1,0 +1,45 @@
+{% extends 'site/conseils/_article.html.twig' %}
+
+{% block chapeau %}
+    Une pose qui dure, c'est aussi quelques bons gestes à la maison.
+    Voici mes conseils pour garder des ongles beaux et solides entre deux rendez-vous.
+{% endblock %}
+
+{% block article %}
+    <h2>Chaque jour</h2>
+    <ul>
+        <li><strong>Huile pour cuticules</strong> : une goutte le soir, massée sur le contour de l'ongle. Elle nourrit l'ongle et la peau et évite les petites peaux sèches.</li>
+        <li><strong>Crème pour les mains</strong> après le lavage : des mains hydratées, c'est une pose qui se tient mieux.</li>
+        <li><strong>Des gants</strong> pour la vaisselle, le ménage et le jardinage : l'eau chaude et les produits ménagers fragilisent la pose et l'ongle.</li>
+    </ul>
+
+    <h2>Les gestes à éviter</h2>
+    <ul>
+        <li>Se servir de ses ongles comme d'un outil : ouvrir une canette, gratter une étiquette, décoller un adhésif.</li>
+        <li>Utiliser un dissolvant à l'acétone sur une pose : il attaque le gel et le semi-permanent.</li>
+        <li><strong>Gratter, ronger ou arracher</strong> un coin qui se soulève : c'est votre ongle naturel qui part avec.</li>
+    </ul>
+
+    <h2>Un ongle casse ou se décolle ?</h2>
+    <p>
+        Limez doucement le bord abîmé pour qu'il n'accroche pas, sans tirer dessus, puis prenez rendez-vous.
+        Une reconstruction d'ongle peut s'ajouter à votre rendez-vous en réservant en ligne. En attendant, protégez l'ongle des chocs et de l'eau.
+    </p>
+
+    <h2>Quand revenir ?</h2>
+    <ul>
+        <li><strong>Semi-permanent</strong> : toutes les 2 à 3 semaines.</li>
+        <li><strong>Gel, Gel-X et gainage</strong> : un remplissage toutes les 3 à 4 semaines.</li>
+    </ul>
+    <p>
+        Attendre trop longtemps déséquilibre l'ongle : le poids se déplace vers le bout, et l'ongle risque de casser ou de se décoller.
+        Pour en savoir plus, lisez le <a href="{{ path('app_conseil', {slug: 'guide-semi-permanent'}) }}">guide du semi-permanent</a>
+        et le comparatif <a href="{{ path('app_conseil', {slug: 'gel-gel-x-ou-gainage'}) }}">gel, Gel-X ou gainage</a>.
+    </p>
+
+    <h2>Et quand on fait une pause ?</h2>
+    <p>
+        Faites déposer votre pose au salon plutôt que de l'enlever vous-même, puis prenez soin de vos ongles naturels avec l'huile et la crème.
+        S'ils sont fragiles, le gainage les protège le temps qu'ils repoussent. Tout savoir dans <a href="{{ path('app_conseil', {slug: 'sante-des-ongles'}) }}">la santé des ongles</a>.
+    </p>
+{% endblock %}

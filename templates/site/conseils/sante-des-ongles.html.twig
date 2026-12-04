@@ -1,0 +1,54 @@
+{% extends 'site/conseils/_article.html.twig' %}
+
+{% block chapeau %}
+    De beaux ongles, ce sont d'abord des ongles en bonne santé. Hygiène, produits, dépose et contre-indications :
+    voici comment je prends soin de vos ongles naturels.
+{% endblock %}
+
+{% block article %}
+    <h2>L'hygiène au salon</h2>
+    <ul>
+        <li><strong>Outils en métal</strong> (pinces, repousse-cuticules) nettoyés puis stérilisés entre chaque cliente.</li>
+        <li><strong>Limes et polissoirs à usage unique</strong> : neufs pour chaque cliente.</li>
+        <li><strong>Embouts de ponceuse</strong> nettoyés et désinfectés après chaque rendez-vous.</li>
+        <li><strong>Vos mains et mon poste de travail</strong> désinfectés avant chaque prestation.</li>
+    </ul>
+
+    <h2>Des produits sans HEMA</h2>
+    <p>
+        Le HEMA est l'un des composants des vernis gel qui provoquent le plus d'allergies. J'utilise des produits professionnels
+        <strong>sans HEMA</strong>, des marques Peggy Sage, Ongle24 et Elhyamaje, pour limiter ce risque.
+        Une allergie reste possible avec n'importe quel produit : si vous en avez déjà eu une, prévenez-moi avant le rendez-vous.
+    </p>
+
+    <h2>Ongles abîmés ou cassants</h2>
+    <p>
+        Des ongles fins, mous ou qui se dédoublent sont souvent le résultat d'une pose arrachée ou mal déposée,
+        de l'eau et des produits ménagers, ou d'un limage trop agressif. Pour les aider à repousser solides :
+    </p>
+    <ul>
+        <li>le <strong>gainage</strong>, qui les protège sans les rallonger (voir <a href="{{ path('app_conseil', {slug: 'gel-gel-x-ou-gainage'}) }}">gel, Gel-X ou gainage</a>) ;</li>
+        <li>l'<strong>huile pour cuticules</strong> chaque jour, et des gants pour les tâches ménagères ;</li>
+        <li>une <strong>dépose faite au salon</strong>, jamais arrachée.</li>
+    </ul>
+
+    <h2>Une dépose qui respecte l'ongle</h2>
+    <p>
+        Je dépose toujours les poses au salon, <strong>à la ponceuse et par trempage</strong> selon la technique, sans forcer ni arracher.
+        Une pose enlevée à la main emporte les couches supérieures de l'ongle : c'est la première cause d'ongles abîmés.
+        {%- if tarifs['depose-complete'] %} La dépose complète coûte {{ tarifs['depose-complete'].prixCentimes|euros }}.{% endif %}
+    </p>
+
+    <h2>Contre-indications : quand reporter ou prévenir</h2>
+    <ul>
+        <li><strong>Mycose ou infection de l'ongle</strong> : pas de pose. Consultez d'abord un médecin ou un pharmacien.</li>
+        <li><strong>Plaie, ongle décollé ou abîmé</strong> : on attend la cicatrisation.</li>
+        <li><strong>Allergie connue aux résines</strong> (gel, vernis semi-permanent) : prévenez-moi avant le rendez-vous. Mes produits sont sans HEMA, mais une allergie reste possible.</li>
+        <li><strong>Grossesse</strong> : la pose reste possible, dans une pièce aérée. Prévenez-moi simplement.</li>
+        <li><strong>Diabète</strong> : la pose est possible, mais la cicatrisation est plus longue et la sensibilité réduite au bout des doigts. Prévenez-moi : je travaille avec encore plus de douceur.</li>
+        <li><strong>Traitement lourd (chimiothérapie…)</strong> : sur une longue durée, il fragilise l'ongle et réduit la tenue de la pose. Parlez-en à votre médecin, et prévenez-moi pour adapter la prestation.</li>
+    </ul>
+    <p class="page__note">
+        Ces conseils ne remplacent pas l'avis d'un médecin. En cas de doute, <a href="{{ path('app_infos') }}#contact">contactez-moi</a> avant de réserver.
+    </p>
+{% endblock %}

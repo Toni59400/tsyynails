@@ -18,6 +18,9 @@
 {% endfor %}
     </url>
 {% endfor %}
+{% for slug in constant('App\\Controller\\ConseilsController::ARTICLES')|keys %}
+    <url><loc>{{ url('app_conseil', {slug: slug}) }}</loc></url>
+{% endfor %}
 {% for inspiration in inspirations %}
     <url><loc>{{ url('app_galerie_theme', {slug: inspiration.slug}) }}</loc></url>
 {% endfor %}

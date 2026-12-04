@@ -22,7 +22,9 @@ final class SeoController extends AbstractController
     public const PAGES = [
         'app_accueil',
         'app_prestations',
+        'app_nail_art',
         'app_galerie',
+        'app_conseils',
         'app_infos',
         'app_faq',
         'app_reservation',

@@ -1,0 +1,85 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Nail art à {{ salon.ville }} : french, chrome, strass, dessins · {{ salon.nom }}{% endblock %}
+{% block description %}Nail art à {{ salon.ville }} chez {{ salon.nom }} : french et babyboomer, effets chrome et paillettes, strass, dessins à main levée. Options et tarifs, réservation en ligne.{% endblock %}
+{% block image_partage %}{{ image_partage(photos|first ?: null) }}{% endblock %}
+
+{% set etapes_ariane = {
+    'Accueil': url('app_accueil'),
+    'Prestations': url('app_prestations'),
+    'Nail art': url('app_nail_art'),
+} %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_nail_art(options, photos, etapes_ariane) }}</script>
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page">
+        {{ include('site/_fil_ariane.html.twig', {etapes: etapes_ariane}) }}
+
+        <article class="article">
+            <header class="article__entete">
+                <div>
+                    <p class="surtitre">{{ salon.activite }} · {{ salon.ville }}</p>
+                    <h1>Nail art à {{ salon.ville }}</h1>
+                    <p class="page__intro">
+                        Une french parfaite, un dégradé babyboomer, un effet chrome ou un dessin rien qu'à vous :
+                        le nail art se réalise à la main, en option de votre pose, sur gel, Gel-X, gainage ou semi-permanent.
+                    </p>
+                    <p><a class="bouton" href="{{ path('app_reservation') }}">Réserver avec un nail art</a></p>
+                </div>
+                {% if photos is not empty %}
+                    <img class="article__photo" src="{{ asset('uploads/galerie/' ~ (photos|first).fichier) }}"
+                         alt="{{ (photos|first).legende }}" width="600" height="600" fetchpriority="high">
+                {% endif %}
+            </header>
+
+            <div class="page--texte article__texte">
+                <h2>Les styles que je propose</h2>
+                <ul>
+                    <li><strong>French et babyboomer</strong> : la french classique ou colorée, et le dégradé fondu du babyboomer pour un rendu naturel et élégant.</li>
+                    <li><strong>Effets chrome, miroir et paillettes</strong> : des finitions brillantes et lumineuses, discrètes ou spectaculaires.</li>
+                    <li><strong>Strass et bijoux d'ongles</strong> : pierres, perles et décorations pour un accent ou une pose de fête.</li>
+                    <li><strong>Dessins à main levée</strong> : fleurs, motifs, lignes ou création personnalisée, d'après votre idée ou une photo.</li>
+                </ul>
+
+                {% if options is not empty %}
+                    <h2>Options et tarifs</h2>
+                    <p>Choisissez votre option en réservant en ligne, juste avant le créneau : la durée du rendez-vous s'adapte.</p>
+                    <ul class="options-nail-art">
+                        {% for option in options %}
+                            <li class="options-nail-art__item">
+                                <span class="options-nail-art__nom">{{ option.nom }}</span>
+                                <span class="options-nail-art__prix">+ {{ option.prixCentimes|euros }}{% if option.dureeMinutes > 0 %} · + {{ option.dureeMinutes|duree }}{% endif %}</span>
+                                {% if option.description %}<span class="options-nail-art__description">{{ option.description }}</span>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <h2>Sur quelle pose ?</h2>
+                <p>
+                    Le nail art s'ajoute à toutes les poses : <a href="{{ path('app_conseil', {slug: 'gel-gel-x-ou-gainage'}) }}">gel, Gel-X ou gainage</a>
+                    pour une décoration qui dure 3 à 4 semaines, ou <a href="{{ path('app_conseil', {slug: 'guide-semi-permanent'}) }}">semi-permanent</a> sur vos ongles naturels.
+                    Une idée précise ? Envoyez-moi une photo avant le rendez-vous via <a href="{{ path('app_infos') }}#contact">la page contact</a>
+                    {%- if salon.instagram %} ou sur <a href="{{ salon.instagram }}" rel="noopener">Instagram</a>{% endif %}.
+                </p>
+            </div>
+
+            {% if photos|length > 1 %}
+                <section class="section" aria-labelledby="titre-realisations">
+                    <h2 id="titre-realisations" class="section__titre">Réalisations et inspirations</h2>
+                    {{ include('site/_galerie.html.twig', {photos: photos|slice(1)}) }}
+                    <p><a href="{{ path('app_galerie') }}">Voir toute la galerie</a></p>
+                </section>
+            {% endif %}
+
+            <aside class="article__reserver" aria-label="Réservation">
+                <p class="page__actions"><a class="bouton" href="{{ path('app_reservation') }}">Réserver un rendez-vous</a>
+                    <a class="bouton bouton--secondaire" href="{{ path('app_prestations') }}">Voir les prestations et tarifs</a></p>
+            </aside>
+        </article>
+    </div>
+{% endblock %}

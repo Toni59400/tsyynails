@@ -7,6 +7,7 @@ namespace App\Twig;
 use App\Entity\Photo;
 use App\Entity\Prestation;
 use App\Entity\QuestionFrequente;
+use App\Entity\Supplement;
 use App\Repository\HoraireOuvertureRepository;
 use App\Repository\PhotoRepository;
 use App\Repository\PrestationRepository;
@@ -103,6 +104,79 @@ final class SeoExtension
     public function donneesStructureesFilAriane(array $etapes): string
     {
         return $this->json(['@context' => 'https://schema.org'] + $this->filAriane($etapes));
+    }
+
+    /**
+     * Article de conseils : Article (auteur = la prothésiste, éditeur = le salon) et fil d'Ariane.
+     *
+     * @param list<Photo>           $photos
+     * @param array<string, string> $etapes libellé => URL absolue (la dernière est l'article)
+     */
+    #[AsTwigFunction('donnees_structurees_article', isSafe: ['html'])]
+    public function donneesStructureesArticle(string $titre, string $description, string $publieLe, array $photos, array $etapes): string
+    {
+        $url = (string) ($etapes[array_key_last($etapes)] ?? '');
+
+        return $this->json([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                array_filter([
+                    '@type' => 'Article',
+                    '@id' => $url.'#article',
+                    'headline' => $titre,
+                    'description' => $description,
+                    'url' => $url,
+                    'mainEntityOfPage' => $url,
+                    'inLanguage' => 'fr-FR',
+                    'datePublished' => $publieLe,
+                    'image' => array_map(fn (Photo $p): string => $this->urlPhoto($p), $photos) ?: null,
+                    'author' => ['@type' => 'Person', 'name' => $this->salon['responsable_publication'] ?? $this->salon['nom'], 'jobTitle' => $this->salon['activite']],
+                    'publisher' => ['@id' => $this->idSalon()],
+                ]),
+                $this->filAriane($etapes),
+            ],
+        ]);
+    }
+
+    /**
+     * Page Nail art : service, options à leur prix (suppléments) et fil d'Ariane.
+     *
+     * @param list<Supplement>      $options
+     * @param list<Photo>           $photos
+     * @param array<string, string> $etapes  libellé => URL absolue (la dernière est la page)
+     */
+    #[AsTwigFunction('donnees_structurees_nail_art', isSafe: ['html'])]
+    public function donneesStructureesNailArt(array $options, array $photos, array $etapes): string
+    {
+        $url = (string) ($etapes[array_key_last($etapes)] ?? '');
+
+        return $this->json([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                array_filter([
+                    '@type' => 'Service',
+                    '@id' => $url.'#service',
+                    'name' => 'Nail art',
+                    'serviceType' => 'Nail art',
+                    'url' => $url,
+                    'image' => array_map(fn (Photo $p): string => $this->urlPhoto($p), $photos) ?: null,
+                    'provider' => ['@id' => $this->idSalon()],
+                    'areaServed' => $this->zone(),
+                    'hasOfferCatalog' => [] === $options ? null : [
+                        '@type' => 'OfferCatalog',
+                        'name' => 'Options nail art',
+                        'itemListElement' => array_map(fn (Supplement $s): array => [
+                            '@type' => 'Offer',
+                            'name' => $s->getNom(),
+                            'price' => number_format($s->getPrixCentimes() / 100, 2, '.', ''),
+                            'priceCurrency' => 'EUR',
+                            'url' => $url,
+                        ], $options),
+                    ],
+                ]),
+                $this->filAriane($etapes),
+            ],
+        ]);
     }
 
     /** Image de partage absolue (Open Graph) : photo donnée, sinon image par défaut du site. */

@@ -64,7 +64,7 @@
                         <li><a href="{{ path('app_prestation', {slug: autre.slug}) }}">{{ autre.nom }}</a> · {{ autre.prixCentimes|euros }}</li>
                     {% endfor %}
                 </ul>
-                <p><a href="{{ path('app_faq') }}">Questions fréquentes</a></p>
+                <p><a href="{{ path('app_faq') }}">Questions fréquentes</a> · <a href="{{ path('app_conseils') }}">Conseils et guides</a> · <a href="{{ path('app_nail_art') }}">Nail art</a></p>
             </section>
         {% endif %}
     </div>

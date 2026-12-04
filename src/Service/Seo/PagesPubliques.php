@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Seo;
 
+use App\Controller\ConseilsController;
 use App\Controller\SeoController;
 use App\Repository\InspirationRepository;
 use App\Repository\PrestationRepository;
@@ -29,6 +30,9 @@ final class PagesPubliques
         $urls = array_map(fn (string $route): string => $this->url($route), SeoController::PAGES);
         foreach ($this->prestations->findActives() as $prestation) {
             $urls[] = $this->url('app_prestation', ['slug' => $prestation->getSlug()]);
+        }
+        foreach (array_keys(ConseilsController::ARTICLES) as $slug) {
+            $urls[] = $this->url('app_conseil', ['slug' => $slug]);
         }
         foreach ($this->inspirations->findPublieesAvecPhotos() as $theme) {
             $urls[] = $this->url('app_galerie_theme', ['slug' => $theme->getSlug()]);

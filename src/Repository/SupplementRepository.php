@@ -20,6 +20,22 @@ class SupplementRepository extends ServiceEntityRepository
     }
 
     /**
+     * Tous les suppléments actifs, dans l'ordre d'affichage (page Nail art).
+     *
+     * @return list<Supplement>
+     */
+    public function findActifs(): array
+    {
+        /** @var list<Supplement> */
+        return $this->createQueryBuilder('s')
+            ->andWhere('s.active = true')
+            ->orderBy('s.ordre', 'ASC')
+            ->addOrderBy('s.prixCentimes', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Suppléments actifs proposés pour cette prestation, dans l'ordre d'affichage.
      *
      * @return list<Supplement>

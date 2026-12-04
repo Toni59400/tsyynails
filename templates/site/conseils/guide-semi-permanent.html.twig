@@ -1,0 +1,70 @@
+{% extends 'site/conseils/_article.html.twig' %}
+
+{% set semi_mains = tarifs['semi-permanents-mains'] %}
+{% set semi_pieds = tarifs['semi-permanent-pieds'] %}
+
+{% block chapeau %}
+    Le semi-permanent, c'est un vernis qui reste brillant et sans éclat pendant 2 à 3 semaines, sur vos ongles naturels.
+    Voici comment il se pose, combien de temps il tient et comment l'enlever sans abîmer vos ongles.
+{% endblock %}
+
+{% block article %}
+    <h2>Qu'est-ce que le vernis semi-permanent ?</h2>
+    <p>
+        C'est un vernis gel qui durcit sous une lampe LED. Il ne rallonge pas l'ongle : il se pose sur vos ongles naturels,
+        aux mains comme aux pieds. Résultat : une couleur brillante, sèche dès la sortie du rendez-vous, qui ne s'écaille pas.
+    </p>
+
+    <h2>Combien de temps tient un semi-permanent ?</h2>
+    <p>
+        Comptez <strong>2 à 3 semaines</strong>. La tenue dépend surtout de la pousse de vos ongles et de ce que subissent vos mains :
+        eau chaude, produits ménagers, travail manuel. Au-delà, l'ongle a poussé et la repousse se voit à la base : c'est le moment de revenir.
+    </p>
+
+    <h2>Comment se passe le rendez-vous ?</h2>
+    <ol>
+        <li><strong>Préparation de l'ongle</strong> : cuticules repoussées, forme limée, surface préparée pour que le vernis accroche.</li>
+        <li><strong>Base</strong>, puis <strong>deux couches de couleur</strong>, puis un <strong>top coat</strong> brillant : chaque couche durcit sous la lampe.</li>
+        <li><strong>Finition</strong> : nettoyage et huile nourrissante pour les cuticules.</li>
+    </ol>
+    {% if semi_mains %}
+        <p>Durée : environ {{ semi_mains.dureeMinutes|duree }} pour les mains.</p>
+    {% endif %}
+
+    <h2>Semi-permanent ou vernis classique ?</h2>
+    <ul>
+        <li><strong>Tenue</strong> : 2 à 3 semaines, contre quelques jours pour un vernis classique.</li>
+        <li><strong>Séchage</strong> : immédiat sous la lampe, aucun risque de marquer le vernis en sortant.</li>
+        <li><strong>Dépose</strong> : le semi-permanent ne s'enlève pas avec un simple dissolvant, il se dépose au salon.</li>
+    </ul>
+
+    <h2>La dépose : toujours au salon</h2>
+    <p>
+        Ne grattez jamais et n'arrachez jamais votre semi-permanent : vous emporteriez des couches de votre ongle naturel,
+        qui deviendrait fin et cassant. Je le dépose au salon, <strong>par trempage ou à la ponceuse</strong> selon la pose, en douceur.
+        {% if tarifs['depose-pose-semi-permanent'] %}La dépose suivie d'une nouvelle pose coûte {{ tarifs['depose-pose-semi-permanent'].prixCentimes|euros }}.{% endif %}
+    </p>
+
+    <h2>Mes produits</h2>
+    <p>
+        J'utilise des produits professionnels <strong>sans HEMA</strong>, l'un des composants qui provoquent le plus d'allergies
+        aux vernis gel, des marques Peggy Sage, Ongle24 et Elhyamaje.
+        Pour en savoir plus, lisez <a href="{{ path('app_conseil', {slug: 'sante-des-ongles'}) }}">la santé des ongles</a>.
+    </p>
+
+    {% if semi_mains or semi_pieds or tarifs['formules-mains-pieds'] %}
+        <h2>Tarifs du semi-permanent à {{ salon.ville }}</h2>
+        <ul>
+            {% for prestation in [semi_mains, semi_pieds, tarifs['formules-mains-pieds'], tarifs['depose-pose-semi-permanent']] %}
+                {% if prestation %}
+                    <li><a href="{{ path('app_prestation', {slug: prestation.slug}) }}">{{ prestation.nom }}</a> : {{ prestation.prixCentimes|euros }}</li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <p>
+        Pour le faire durer, suivez mes <a href="{{ path('app_conseil', {slug: 'entretien-des-ongles'}) }}">conseils d'entretien</a>.
+        Envie d'ongles plus longs ? Découvrez <a href="{{ path('app_conseil', {slug: 'gel-gel-x-ou-gainage'}) }}">le gel, le Gel-X et le gainage</a>.
+    </p>
+{% endblock %}

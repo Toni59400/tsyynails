@@ -1,0 +1,67 @@
+{#
+    Gabarit des articles de conseils : fil d'Ariane, titre, photo principale, contenu (bloc article),
+    réalisations, réservation et autres articles. Variables : slug, titre, description, photos, tarifs, autres, publie_le.
+#}
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}{{ titre }} · {{ salon.activite }} à {{ salon.ville }} · {{ salon.nom }}{% endblock %}
+{% block description %}{{ description }}{% endblock %}
+{% block image_partage %}{{ image_partage(photos|first ?: null) }}{% endblock %}
+
+{% set etapes_ariane = {
+    'Accueil': url('app_accueil'),
+    'Conseils': url('app_conseils'),
+    (titre): url('app_conseil', {slug: slug}),
+} %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_article(titre, description, publie_le, photos, etapes_ariane) }}</script>
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page">
+        {{ include('site/_fil_ariane.html.twig', {etapes: etapes_ariane}) }}
+
+        <article class="article">
+            <header class="article__entete">
+                <div>
+                    <p class="surtitre">Conseils de votre {{ salon.activite|lower }} à {{ salon.ville }}</p>
+                    <h1>{{ titre }}</h1>
+                    <p class="page__intro">{% block chapeau %}{{ description }}{% endblock %}</p>
+                </div>
+                {% if photos is not empty %}
+                    <img class="article__photo" src="{{ asset('uploads/galerie/' ~ (photos|first).fichier) }}"
+                         alt="{{ (photos|first).legende }}" width="600" height="600" fetchpriority="high">
+                {% endif %}
+            </header>
+
+            <div class="page--texte article__texte">
+                {% block article %}{% endblock %}
+            </div>
+
+            {% if photos|length > 1 %}
+                <section class="section" aria-labelledby="titre-realisations">
+                    <h2 id="titre-realisations" class="section__titre">Réalisations au salon</h2>
+                    {{ include('site/_galerie.html.twig', {photos: photos|slice(1)}) }}
+                </section>
+            {% endif %}
+
+            <aside class="article__reserver" aria-label="Réservation">
+                <p>Une question avant de réserver ? <a href="{{ path('app_infos') }}#contact">Contactez-moi</a>, ou consultez les <a href="{{ path('app_faq') }}">questions fréquentes</a>.</p>
+                <p class="page__actions"><a class="bouton" href="{{ path('app_reservation') }}">Réserver un rendez-vous</a>
+                    <a class="bouton bouton--secondaire" href="{{ path('app_prestations') }}">Voir les prestations et tarifs</a></p>
+            </aside>
+        </article>
+
+        <section class="section" aria-labelledby="titre-autres-conseils">
+            <h2 id="titre-autres-conseils" class="section__titre">À lire aussi</h2>
+            <ul class="liste-liens">
+                {% for autre, titre_autre in autres %}
+                    <li><a href="{{ path('app_conseil', {slug: autre}) }}">{{ titre_autre }}</a></li>
+                {% endfor %}
+                <li><a href="{{ path('app_nail_art') }}">Nail art à {{ salon.ville }}</a></li>
+            </ul>
+        </section>
+    </div>
+{% endblock %}

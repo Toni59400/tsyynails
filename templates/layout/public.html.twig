@@ -43,12 +43,14 @@
                     {% for route, libelle in {
                         app_accueil: 'Accueil',
                         app_prestations: 'Prestations',
+                        app_nail_art: 'Nail art',
                         app_galerie: 'Galerie',
+                        app_conseils: 'Conseils',
                         app_infos: 'Infos pratiques',
                     } %}
                         <li>
                             <a class="navigation__lien" href="{{ path(route) }}"
-                               {% if app.current_route == route %}aria-current="page"{% endif %}>{{ libelle }}</a>
+                               {% if app.current_route == route or (route == 'app_conseils' and app.current_route == 'app_conseil') %}aria-current="page"{% endif %}>{{ libelle }}</a>
                         </li>
                     {% endfor %}
                 </ul>
@@ -83,6 +85,7 @@
                 <h2 id="pied-liens" class="pied__titre">Informations</h2>
                 <ul class="pied__liens">
                     <li><a href="{{ path('app_faq') }}">Questions fréquentes</a></li>
+                    <li><a href="{{ path('app_conseils') }}">Conseils ongles</a></li>
                     <li><a href="{{ path('app_inscription') }}">Programme de fidélité</a></li>
                     <li><a href="{{ path('app_conditions') }}">Conditions de réservation</a></li>
                     <li><a href="{{ path('app_confidentialite') }}">Confidentialité</a></li>

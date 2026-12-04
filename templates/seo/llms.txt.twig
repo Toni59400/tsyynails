@@ -53,5 +53,7 @@
 - [Galerie des réalisations]({{ url('app_galerie') }})
 - [Infos pratiques et contact]({{ url('app_infos') }})
 - [Questions fréquentes]({{ url('app_faq') }})
-- [Conditions de réservation]({{ url('app_conditions') }})
+- [Nail art à {{ salon.ville }} : styles, options et tarifs]({{ url('app_nail_art') }})
+{% for slug, article in constant('App\\Controller\\ConseilsController::ARTICLES') %}- [{{ article[0] }}]({{ url('app_conseil', {slug: slug}) }}) : {{ article[1] }}
+{% endfor %}- [Conditions de réservation]({{ url('app_conditions') }})
 {% endautoescape %}

@@ -1831,3 +1831,121 @@ a.jour:hover {
     font-size: 0.8rem;
     opacity: 0.85;
 }
+
+/* Articles de conseils et page Nail art */
+.article__entete {
+    display: grid;
+    gap: calc(var(--space) * 3);
+    align-items: start;
+    margin-bottom: calc(var(--space) * 2);
+}
+
+@media (min-width: 48rem) {
+    .article__entete {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+}
+
+.article__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+.article__texte ul,
+.article__texte ol {
+    padding-left: 1.25rem;
+}
+
+.article__texte li + li {
+    margin-top: calc(var(--space) / 2);
+}
+
+.article__texte th[scope="row"] {
+    text-align: left;
+}
+
+.article__reserver {
+    margin-block: calc(var(--space) * 4);
+    padding: calc(var(--space) * 3);
+    border-radius: var(--radius);
+    background: var(--color-surface-douce);
+}
+
+.article__reserver .page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space);
+    margin-top: calc(var(--space) * 2);
+}
+
+.options-nail-art {
+    display: grid;
+    gap: var(--space);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.options-nail-art__item {
+    display: grid;
+    gap: 2px;
+    padding: calc(var(--space) * 1.5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.options-nail-art__nom {
+    font-weight: 600;
+}
+
+.options-nail-art__prix {
+    color: var(--color-primary-ink);
+}
+
+.options-nail-art__description {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+}
+
+.cartes-conseils {
+    display: grid;
+    gap: calc(var(--space) * 2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 48rem) {
+    .cartes-conseils {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.carte-conseil {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+
+.carte-conseil__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.carte-conseil__titre {
+    margin: calc(var(--space) * 2) calc(var(--space) * 2) var(--space);
+    font-size: 1.2rem;
+}
+
+.carte-conseil p {
+    margin: 0 calc(var(--space) * 2) calc(var(--space) * 2);
+    color: var(--color-muted);
+}
