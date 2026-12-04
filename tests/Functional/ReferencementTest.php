@@ -34,7 +34,7 @@ final class ReferencementTest extends WebTestCase
         self::assertSame(50.269614, $salon['geo']['latitude']);
         self::assertStringContainsString('€', $salon['priceRange']);
         self::assertNotEmpty($salon['hasOfferCatalog']['itemListElement']);
-        self::assertContains('https://www.instagram.com/tsyynails', $salon['sameAs']);
+        self::assertContains('https://www.instagram.com/tsyyart', $salon['sameAs']);
         self::assertSame('Arras', $salon['areaServed'][0]['name']);
     }
 
