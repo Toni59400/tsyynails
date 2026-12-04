@@ -1,7 +1,7 @@
 {% autoescape false %}
 # {{ salon.nom }}
 
-> {{ salon.nom }} est un salon de prothésie ongulaire à {{ salon.ville }} ({{ salon.code_postal }}), tenu par une seule prothésiste. Pose gel, remplissage, semi-permanent, nail art, soins des mains et des pieds. Réservation en ligne avec acompte, programme de fidélité à points.
+> {{ salon.nom }}{% if salon.ancien_nom %} (anciennement {{ salon.ancien_nom }}){% endif %} est un salon de prothésie ongulaire à {{ salon.ville }} ({{ salon.code_postal }}), tenu par une seule prothésiste. Pose gel, remplissage, semi-permanent, nail art, soins des mains et des pieds. Réservation en ligne avec acompte, programme de fidélité à points.
 
 - Adresse : {{ salon.adresse }}, {{ salon.code_postal }} {{ salon.ville }}, France
 - Téléphone : {{ salon.telephone|telephone }}

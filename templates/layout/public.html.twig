@@ -72,6 +72,7 @@
         <div class="conteneur pied__grille">
             <section aria-labelledby="pied-salon">
                 <h2 id="pied-salon" class="pied__titre">{{ salon.nom }}</h2>
+                <p class="pied__ancien-nom">{{ salon.activite }} à {{ salon.ville }}{% if salon.ancien_nom %}, anciennement {{ salon.ancien_nom }}{% endif %}</p>
                 {{ include('site/_adresse.html.twig') }}
             </section>
             <section aria-labelledby="pied-horaires">

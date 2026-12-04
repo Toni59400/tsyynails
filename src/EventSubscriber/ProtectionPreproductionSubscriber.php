@@ -51,7 +51,7 @@ final class ProtectionPreproductionSubscriber implements EventSubscriberInterfac
         }
 
         $evenement->setResponse(new Response('Site en préparation.', Response::HTTP_UNAUTHORIZED, [
-            'WWW-Authenticate' => 'Basic realm="Tsyynails - site en preparation", charset="UTF-8"',
+            'WWW-Authenticate' => 'Basic realm="TsyyArt - site en preparation", charset="UTF-8"',
             'X-Robots-Tag' => 'noindex, nofollow',
             'Cache-Control' => 'no-store',
         ]));

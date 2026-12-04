@@ -6,8 +6,8 @@ scheb_two_factor:
 
     totp:
         enabled: true
-        server_name: Tsyynails
-        issuer: Tsyynails
+        server_name: TsyyArt
+        issuer: TsyyArt
         # Tolère un décalage d'horloge de 15 s entre le téléphone et le serveur
         # (doit rester inférieur à la période de 30 s d'un code)
         leeway: 15

@@ -43,7 +43,7 @@ final class QuestionnaireTest extends WebTestCase
         $this->repondre('  '.strtoupper((string) $emma->getEmail()).' ', 5, 'Super accueil !');
         self::assertResponseRedirects('/votre-avis/merci');
         self::assertEmailCount(1);
-        self::assertEmailHeaderSame(self::getMailerMessage(0) ?? throw new \LogicException(), 'subject', 'Merci pour votre avis : 10 points offerts · Tsyynails');
+        self::assertEmailHeaderSame(self::getMailerMessage(0) ?? throw new \LogicException(), 'subject', 'Merci pour votre avis : 10 points offerts · TsyyArt');
         self::assertSame($soldeAvant + 10, $this->solde($emma));
 
         $this->client->followRedirect();

@@ -53,7 +53,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('Tsyynails')
+            ->setTitle('TsyyArt')
             ->setLocales(['fr'])
             ->renderContentMaximized();
     }

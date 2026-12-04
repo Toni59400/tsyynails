@@ -135,6 +135,7 @@ final class SeoExtension
             '@type' => 'NailSalon',
             '@id' => $this->idSalon(),
             'name' => $this->salon['nom'],
+            'alternateName' => $this->salon['ancien_nom'] ?? null,
             'description' => \sprintf('%s à %s : pose gel, remplissage, semi-permanent, nail art. Réservation en ligne.', $this->salon['activite'], $this->salon['ville']),
             'url' => $this->url('app_accueil'),
             'image' => $this->imagePartage($photo),

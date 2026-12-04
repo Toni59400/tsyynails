@@ -99,7 +99,7 @@ final class ReferencementTest extends WebTestCase
         $crawler = $this->client->request('GET', '/prestations');
 
         self::assertStringStartsWith('http', (string) $crawler->filter('meta[property="og:image"]')->attr('content'));
-        self::assertStringContainsString('Prestations et tarifs', (string) $crawler->filter('meta[property="og:title"]')->attr('content'));
+        self::assertStringContainsString('prestations et tarifs', (string) $crawler->filter('meta[property="og:title"]')->attr('content'));
         self::assertSelectorExists('link[rel="icon"][type="image/svg+xml"]');
         self::assertSelectorExists('link[rel="manifest"]');
     }
@@ -126,7 +126,8 @@ final class ReferencementTest extends WebTestCase
         $this->client->request('GET', '/llms.txt');
         self::assertResponseIsSuccessful();
         $llms = (string) $this->client->getResponse()->getContent();
-        self::assertStringStartsWith('# Tsyynails', trim($llms));
+        self::assertStringStartsWith('# TsyyArt', trim($llms));
+        self::assertStringContainsString('(anciennement TsyyNails)', $llms);
         self::assertStringContainsString('Pose complète gel', $llms);
         self::assertStringContainsString('/prestations/pose-complete-gel', $llms);
         self::assertStringNotContainsString('&amp;', $llms);

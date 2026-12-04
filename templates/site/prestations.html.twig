@@ -1,11 +1,11 @@
 {% extends 'layout/public.html.twig' %}
 
-{% block title %}Prestations et tarifs · {{ salon.nom }}{% endblock %}
-{% block description %}Tarifs et durées des prestations {{ salon.nom }} : pose gel, remplissage, semi-permanent, nail art, soins des mains et des pieds.{% endblock %}
+{% block title %}Onglerie à {{ salon.ville }} : prestations et tarifs · {{ salon.nom }}{% endblock %}
+{% block description %}Tarifs et durées des prestations de {{ salon.nom }}, onglerie à {{ salon.ville }} : pose gel, Gel-X, gainage, remplissage, semi-permanent mains et pieds, nail art.{% endblock %}
 
 {% block contenu %}
     <div class="conteneur page">
-        <h1>Prestations et tarifs</h1>
+        <h1>Prestations et tarifs de l'onglerie à {{ salon.ville }}</h1>
         <p class="page__intro">
             Les durées sont indicatives et comprennent la préparation de l'ongle.
             Un acompte de {{ acompte_pourcentage }} % est demandé à la réservation, déduit du prix le jour du rendez-vous.

@@ -1,11 +1,11 @@
 {% extends 'layout/public.html.twig' %}
 
-{% block title %}Infos pratiques et contact · {{ salon.nom }}{% endblock %}
-{% block description %}Adresse, accès, horaires et contact du salon {{ salon.nom }} à {{ salon.ville }}.{% endblock %}
+{% block title %}Contact et accès · Onglerie à {{ salon.ville }} ({{ salon.code_postal }}) · {{ salon.nom }}{% endblock %}
+{% block description %}Adresse, accès, horaires et contact de {{ salon.nom }}, prothésiste ongulaire à {{ salon.ville }} ({{ salon.code_postal }}).{% endblock %}
 
 {% block contenu %}
     <div class="conteneur page">
-        <h1>Infos pratiques</h1>
+        <h1>Infos pratiques et contact à {{ salon.ville }}</h1>
 
         {% set fermetures = fermetures_a_venir() %}
         {% if fermetures is not empty %}

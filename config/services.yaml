@@ -10,7 +10,10 @@ parameters:
     # Coordonnées affichées sur le site (pied de page, infos pratiques, données structurées, mentions légales).
     # VALEURS PROVISOIRES : à remplacer par les vraies informations avant la mise en ligne.
     app.salon:
-        nom: 'Tsyynails'
+        nom: 'TsyyArt'
+        # Ancien nom commercial : cité sur le site et dans les données structurées (alternateName) pour que Google
+        # et les IA relient les deux noms à la même activité. Une seule fiche Google, au nom de TsyyArt.
+        ancien_nom: 'TsyyNails'
         activite: 'Prothésiste ongulaire'
         adresse: "16 rue du Roussillon"
         code_postal: '62000'

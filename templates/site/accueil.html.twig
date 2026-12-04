@@ -11,8 +11,9 @@
     <section class="accroche">
         <div class="conteneur accroche__grille">
             <div class="accroche__texte">
-                <p class="surtitre">{{ salon.activite }} · {{ salon.ville }}</p>
-                <h1 class="accroche__titre">Des ongles soignés, dans un cocon tout doux</h1>
+                <p class="surtitre">{{ salon.nom }}{% if salon.ancien_nom %} · anciennement {{ salon.ancien_nom }}{% endif %}</p>
+                <h1 class="accroche__titre">{{ salon.activite }} à {{ salon.ville }}</h1>
+                <p class="accroche__slogan">Des ongles soignés, dans un cocon tout doux.</p>
                 <p class="accroche__intro">
                     Pose gel, semi-permanent, nail art : je prends le temps de chaque cliente,
                     dans mon salon, avec des produits de qualité et une hygiène irréprochable.

@@ -173,7 +173,7 @@ final class CompteController extends AbstractController
 
         $reponse = new JsonResponse($donnees, json: false);
         $reponse->setEncodingOptions(\JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
-        $reponse->headers->set('Content-Disposition', $reponse->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'mes-donnees-tsyynails.json'));
+        $reponse->headers->set('Content-Disposition', $reponse->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'mes-donnees-tsyyart.json'));
         $reponse->headers->set('Cache-Control', 'no-store');
 
         return $reponse;

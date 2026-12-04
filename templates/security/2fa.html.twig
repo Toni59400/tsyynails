@@ -1,10 +1,10 @@
 {% extends 'layout/auth.html.twig' %}
 
-{% block title %}Vérification · Tsyynails{% endblock %}
+{% block title %}Vérification · {{ salon.nom }}{% endblock %}
 
 {% block contenu %}
     <h1>Code de vérification</h1>
-    <p class="auth__aide">Ouvrez votre application d'authentification et saisissez le code à 6 chiffres affiché pour Tsyynails.</p>
+    <p class="auth__aide">Ouvrez votre application d'authentification et saisissez le code à 6 chiffres affiché pour {{ salon.nom }} (ou Tsyynails, si vous l'avez ajouté avant le changement de nom).</p>
 
     {% if authenticationError %}
         <div class="alerte alerte--erreur" role="alert" id="erreur-2fa">
