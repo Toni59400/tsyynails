@@ -1,5 +1,6 @@
 {#
-    Récapitulatif d'un rendez-vous. Variables : debut, fin, lignes (DetailPrix), a_payer (après remises et points), acompte.
+    Récapitulatif d'un rendez-vous. Variables : debut, fin, lignes (DetailPrix), a_payer (après remises et points), acompte,
+    carte_cadeau (montant réglé par carte cadeau, facultatif).
 #}
 <dl class="recap">
     <div><dt>Date</dt><dd>{{ debut|date_fr('EEEE d MMMM yyyy')|capitalize }}</dd></div>
@@ -11,8 +12,14 @@
         </div>
     {% endfor %}
     <div class="recap__total"><dt>Total</dt><dd>{{ a_payer|euros }}</dd></div>
+    {% set carte_cadeau = carte_cadeau|default(0) %}
     {% if acompte > 0 %}
         <div><dt>Acompte</dt><dd>{{ acompte|euros }}, déduit du total</dd></div>
-        <div><dt>Reste à régler au salon</dt><dd>{{ (a_payer - acompte)|euros }}</dd></div>
+    {% endif %}
+    {% if carte_cadeau > 0 %}
+        <div class="recap__remise"><dt>Carte cadeau</dt><dd>− {{ carte_cadeau|euros }}</dd></div>
+    {% endif %}
+    {% if acompte > 0 or carte_cadeau > 0 %}
+        <div><dt>Reste à régler au salon</dt><dd>{{ max(0, a_payer - acompte - carte_cadeau)|euros }}</dd></div>
     {% endif %}
 </dl>

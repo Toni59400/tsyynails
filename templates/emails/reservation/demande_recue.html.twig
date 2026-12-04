@@ -1,8 +1,14 @@
 {% extends 'emails/_base.html.twig' %}
 {% block contenu %}
     <p>Bonjour {{ reservation.client.prenom }},</p>
-    <p>J'ai bien reçu votre demande de rendez-vous. Un acompte de <strong>{{ reservation.acompteCentimes|euros }}</strong>
-        est bloqué sur votre carte, mais <strong>rien n'est débité</strong> tant que je n'ai pas validé.</p>
+    {% if reservation.acompteCentimes > 0 %}
+        <p>J'ai bien reçu votre demande de rendez-vous. Un acompte de <strong>{{ reservation.acompteCentimes|euros }}</strong>
+            est bloqué sur votre carte, mais <strong>rien n'est débité</strong> tant que je n'ai pas validé.</p>
+    {% else %}
+        <p>J'ai bien reçu votre demande de rendez-vous. Aucun acompte n'est demandé
+            {%- if reservation.carteCadeauCentimes > 0 %} : votre carte cadeau règle <strong>{{ reservation.carteCadeauCentimes|euros }}</strong>{% endif %},
+            le reste se règle au salon le jour du rendez-vous.</p>
+    {% endif %}
     {{ include('emails/reservation/_recap.html.twig') }}
     <p>Je vous réponds au plus vite, en général sous 24 heures.</p>
     {{ include('emails/reservation/_lien_suivi.html.twig') }}

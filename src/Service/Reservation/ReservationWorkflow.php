@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Reservation;
 
+use App\Entity\CarteCadeau;
 use App\Entity\Client;
 use App\Entity\MouvementPoints;
 use App\Entity\Parametre;
@@ -13,8 +14,10 @@ use App\Entity\Reservation;
 use App\Entity\Supplement;
 use App\Enum\MotifMouvementPoints;
 use App\Enum\StatutReservation;
+use App\Repository\CarteCadeauRepository;
 use App\Repository\ClientRepository;
 use App\Repository\ParametreRepository;
+use App\Service\CarteCadeau\CartesCadeaux;
 use App\Service\Fidelite\Parrainage;
 use App\Service\Fidelite\ProgrammeFidelite;
 use App\Service\Fidelite\ReductionAVie;
@@ -45,6 +48,8 @@ final class ReservationWorkflow
         private readonly ParametreRepository $parametres,
         private readonly Parrainage $parrainage,
         private readonly ReductionAVie $reductionAVie,
+        private readonly CartesCadeaux $cartesCadeaux,
+        private readonly CarteCadeauRepository $cartesCadeauxRepository,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
     ) {
@@ -69,14 +74,21 @@ final class ReservationWorkflow
         ?Prestation $prestationDuo = null,
         string $modePaiement = Reservation::MODE_CARTE,
         int $ongles = 0,
+        ?string $codeCarteCadeau = null,
     ): Reservation {
         if (null !== $recompense && null === $clienteConnectee) {
             throw new \LogicException('Les points ne s\'utilisent qu\'avec un compte.');
         }
-        if (!\in_array($modePaiement, $this->tarification->modesPaiementEnLigne(), true)) {
+        $avecCarteCadeau = null !== $codeCarteCadeau && '' !== trim($codeCarteCadeau);
+        // Carte cadeau : pas d'acompte en ligne, quel que soit le mode proposé ; le montant est déduit, le reste se règle au salon.
+        if (!$avecCarteCadeau && !\in_array($modePaiement, $this->tarification->modesPaiementEnLigne(), true)) {
             throw new \LogicException('Ce mode de paiement n\'est plus proposé : choisissez-en un autre.');
         }
-        $especes = Reservation::MODE_ESPECES === $modePaiement;
+        $especes = $avecCarteCadeau || Reservation::MODE_ESPECES === $modePaiement;
+        if ($avecCarteCadeau) {
+            // Vérifiée avant toute écriture (message clair à la cliente), puis de nouveau sous verrou.
+            $this->cartesCadeaux->utilisable((string) $codeCarteCadeau);
+        }
         $telephone = null === $clienteConnectee
             ? (CoordonneesCliente::normaliserTelephone($coordonnees->telephone) ?? throw new \InvalidArgumentException('Téléphone invalide.'))
             : null;
@@ -114,6 +126,8 @@ final class ReservationWorkflow
                 }
                 $reduction = $recompense->valeurDeduite();
             }
+            // Revérifiée sous verrou : une même carte ne peut pas servir deux fois en même temps.
+            $carteCadeau = $avecCarteCadeau ? $this->cartesCadeaux->utilisable((string) $codeCarteCadeau) : null;
 
             $reservation = new Reservation(
                 $cliente,
@@ -131,8 +145,15 @@ final class ReservationWorkflow
                 $reconstruction,
             );
             $reservation->setEmailContact($coordonnees->email);
-            $reservation->setModeAcompte($modePaiement);
+            // Sans acompte en ligne (espèces ou carte cadeau) : tout ce qui reste se règle au salon.
+            $reservation->setModeAcompte($especes ? Reservation::MODE_ESPECES : $modePaiement);
             $reservation->accepterConditions($this->clock->now());
+            if (null !== $carteCadeau) {
+                $montantCarte = min($this->cartesCadeaux->solde($carteCadeau), $reservation->getResteAPayerCentimes());
+                if ($montantCarte > 0) {
+                    $reservation->utiliserCarteCadeau($carteCadeau, $montantCarte);
+                }
+            }
             if ($especes) {
                 // Pas d'empreinte à attendre : la demande part directement en validation.
                 $reservation->changerStatut(StatutReservation::EN_ATTENTE, $this->clock->now());
@@ -147,7 +168,7 @@ final class ReservationWorkflow
         }
 
         if ($especes) {
-            $this->logger->info('Demande de réservation reçue (paiement en espèces).', ['reservation' => $reservation->getId()]);
+            $this->logger->info('Demande de réservation reçue (sans acompte en ligne).', ['reservation' => $reservation->getId(), 'carte_cadeau' => $reservation->getCarteCadeauCentimes()]);
             $this->notifications->demandeRecue($reservation);
 
             return $reservation;
@@ -233,6 +254,36 @@ final class ReservationWorkflow
     }
 
     // ---------- Reste à payer au rendez-vous ----------
+
+    /**
+     * Carte cadeau présentée au salon : déduite du reste à payer, dans la limite de son solde.
+     * Sous verrou, comme en ligne, pour qu'une même carte ne serve pas deux fois en même temps.
+     */
+    public function appliquerCarteCadeau(Reservation $reservation, string $code, string $auteur): CarteCadeau
+    {
+        if (!\in_array($reservation->getStatut(), [StatutReservation::EN_ATTENTE, StatutReservation::CONFIRMEE, StatutReservation::HONOREE], true)) {
+            throw new \LogicException('Une carte cadeau s\'applique à un rendez-vous en attente, confirmé ou honoré.');
+        }
+        if ($reservation->soldeEstRegle() || $reservation->getResteAPayerCentimes() <= 0) {
+            throw new \LogicException('Il ne reste rien à payer sur ce rendez-vous.');
+        }
+
+        $connexion = $this->entityManager->getConnection();
+        if (1 !== (int) $connexion->fetchOne('SELECT GET_LOCK(?, ?)', [self::VERROU, self::ATTENTE_VERROU_SECONDES])) {
+            throw new \LogicException('Opération impossible pour le moment : réessayez.');
+        }
+        try {
+            $carte = $this->cartesCadeaux->utilisable($code);
+            $this->abandonnerLienCarte($reservation);
+            $reservation->utiliserCarteCadeau($carte, min($this->cartesCadeauxRepository->solde($carte), $reservation->getResteAPayerCentimes()));
+            $this->entityManager->flush();
+        } finally {
+            $connexion->fetchOne('SELECT RELEASE_LOCK(?)', [self::VERROU]);
+        }
+        $this->logger->notice('Carte cadeau utilisée au salon.', ['reservation' => $reservation->getId(), 'carte' => $carte->getId(), 'montant' => $reservation->getCarteCadeauCentimes(), 'par' => $auteur]);
+
+        return $carte;
+    }
 
     /** Reste encaissé en espèces au salon (un éventuel lien de paiement par carte est annulé). */
     public function reglerSoldeEnEspeces(Reservation $reservation, string $auteur): void

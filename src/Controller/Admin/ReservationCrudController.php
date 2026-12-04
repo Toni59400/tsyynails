@@ -158,6 +158,34 @@ final class ReservationCrudController extends AbstractCrudController
         return $this->redirectToRoute('admin_reservation_detail', ['entityId' => $reservation->getId()]);
     }
 
+    /**
+     * Carte cadeau présentée au salon : déduite du reste à payer. Route : admin_reservation_carte_cadeau.
+     *
+     * @param AdminContext<Reservation> $context
+     */
+    #[AdminRoute('/{entityId}/carte-cadeau/utiliser', name: 'carte_cadeau', options: ['methods' => ['POST']])]
+    public function utiliserCarteCadeau(AdminContext $context, Request $request): RedirectResponse
+    {
+        $reservation = $context->getEntity()->getInstance();
+        if (!$reservation instanceof Reservation) {
+            throw $this->createNotFoundException();
+        }
+        if (!$this->isCsrfTokenValid('reservation_carte_cadeau_'.$reservation->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        /** @var User $admin */
+        $admin = $this->getUser();
+        try {
+            $carte = $this->workflow->appliquerCarteCadeau($reservation, $request->request->getString('code'), $admin->getUserIdentifier());
+            $this->addFlash('success', \sprintf('Carte cadeau %s : %s déduits du reste à payer.', $carte->getCodeAffiche(), number_format($reservation->getCarteCadeauCentimes() / 100, 2, ',', ' ').' €'));
+        } catch (\LogicException $erreur) {
+            $this->addFlash('danger', $erreur->getMessage());
+        }
+
+        return $this->redirectToRoute('admin_reservation_detail', ['entityId' => $reservation->getId()]);
+    }
+
     public function configureResponseParameters(KeyValueStore $responseParameters): KeyValueStore
     {
         $reservation = Crud::PAGE_DETAIL === $responseParameters->get('pageName') ? $responseParameters->get('entity')->getInstance() : null;

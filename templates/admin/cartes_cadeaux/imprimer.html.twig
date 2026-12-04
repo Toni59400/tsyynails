@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Cartes cadeaux · {{ lot }} · {{ salon.nom }}</title>
+    <link rel="stylesheet" href="{{ asset('styles/cartes-cadeaux.css') }}">
+</head>
+<body class="planche-page">
+    <div class="planche-outils">
+        <p><strong>{{ cartes|length }} carte{{ cartes|length > 1 ? 's' }} à imprimer · lot « {{ lot }} ».</strong>
+            Imprimez avec Ctrl + P (ou ⌘ + P) : format A4, marges « aucune », graphiques d'arrière-plan activés. Découpez en suivant les traits.</p>
+        <p>Au moment de la vente, scannez le QR code de la carte avec votre téléphone (connectée à l'admin) et touchez « Activer » : avant, la carte ne vaut rien.</p>
+        <p><a href="{{ path('admin_carte_cadeau_index') }}">← Retour aux cartes cadeaux</a></p>
+    </div>
+
+    {% if cartes is empty %}
+        <p class="planche-outils">Toutes les cartes de ce lot sont déjà vendues ou annulées.</p>
+    {% endif %}
+
+    {% for page in pages %}
+        <main class="planche">
+            {% for carte in page %}
+                <article class="carte">
+                    <div class="carte__bandeau">
+                        <span class="carte__titre">Carte cadeau</span>
+                        <span class="carte__marque">{{ salon.nom }}</span>
+                    </div>
+                    <div class="carte__corps">
+                        <div class="carte__texte">
+                            <p class="carte__montant">{{ carte.montantCentimes|euros }}</p>
+                            <p class="carte__offre">à offrir pour un moment beauté des ongles</p>
+                            <p class="carte__code">{{ carte.codeAffiche }}</p>
+                            <p class="carte__conditions">Valable 1 an à partir de l'achat. À utiliser en réservant sur {{ url('app_accueil')|replace({'https://': '', 'http://': ''})|trim('/') }}.</p>
+                        </div>
+                        <img class="carte__qr" src="{{ qr[carte.code] }}" alt="QR code de la carte {{ carte.codeAffiche }}" width="120" height="120">
+                    </div>
+                    <p class="carte__pied">{{ salon.activite }} · {{ salon.adresse }}, {{ salon.ville }}</p>
+                </article>
+            {% endfor %}
+        </main>
+    {% endfor %}
+</body>
+</html>

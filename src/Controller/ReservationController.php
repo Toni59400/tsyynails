@@ -16,6 +16,7 @@ use App\Repository\ClientRepository;
 use App\Repository\PrestationRepository;
 use App\Repository\ReservationRepository;
 use App\Repository\SupplementRepository;
+use App\Service\CarteCadeau\CartesCadeaux;
 use App\Service\Compte\ComptesClientes;
 use App\Service\Fidelite\ProgrammeFidelite;
 use App\Service\Paiement\PaiementGateway;
@@ -32,6 +33,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -57,6 +59,7 @@ final class ReservationController extends AbstractController
         private readonly ProgrammeFidelite $fidelite,
         private readonly ComptesClientes $comptes,
         private readonly ClientRepository $clientes,
+        private readonly CartesCadeaux $cartesCadeaux,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
@@ -198,6 +201,15 @@ final class ReservationController extends AbstractController
         ]);
         $formulaire->handleRequest($request);
 
+        // Carte cadeau vérifiée avant l'envoi : une erreur s'affiche sous le champ, sans perdre la saisie.
+        if ($formulaire->isSubmitted() && $formulaire->isValid() && null !== $coordonnees->codeCarteCadeau && '' !== trim($coordonnees->codeCarteCadeau)) {
+            try {
+                $this->cartesCadeaux->utilisable($coordonnees->codeCarteCadeau);
+            } catch (\LogicException $erreur) {
+                $formulaire->get('codeCarteCadeau')->addError(new FormError($erreur->getMessage()));
+            }
+        }
+
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $retour = $this->redirectToRoute('app_reservation_recapitulatif', ['id' => $prestation->getId(), 'creneau' => $creneau] + self::parametresChoix($supplement, $duo, $reconstruction));
             if (!$limiteur->create($request->getClientIp())->consume()->isAccepted()) {
@@ -218,7 +230,7 @@ final class ReservationController extends AbstractController
             $recompense = null !== $cliente ? $formulaire->get('recompense')->getData() : null;
 
             try {
-                $reservation = $this->workflow->demander($prestation, $debut, $coordonnees, $cliente, $recompense instanceof RecompenseFidelite ? $recompense : null, $supplement, $duo, $coordonnees->modePaiement, $reconstruction->ongles ?? 0);
+                $reservation = $this->workflow->demander($prestation, $debut, $coordonnees, $cliente, $recompense instanceof RecompenseFidelite ? $recompense : null, $supplement, $duo, $coordonnees->modePaiement, $reconstruction->ongles ?? 0, $coordonnees->codeCarteCadeau);
             } catch (CreneauIndisponibleException) {
                 return $this->creneauPris($prestation, $supplement, $duo, $reconstruction);
             } catch (\LogicException $erreur) {

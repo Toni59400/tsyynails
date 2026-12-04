@@ -85,6 +85,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(QuestionFrequenteCrudController::class, 'Questions fréquentes', 'fa fa-circle-question');
 
         yield MenuItem::section('Fidélité');
+        yield MenuItem::linkTo(CarteCadeauCrudController::class, 'Cartes cadeaux', 'fa fa-ticket');
         yield MenuItem::linkTo(RecompenseFideliteCrudController::class, 'Paliers de récompenses', 'fa fa-gift');
         yield MenuItem::linkTo(RetourClienteCrudController::class, 'Questionnaire de satisfaction', 'fa fa-star');
         yield MenuItem::linkToRoute('Affiche QR avis', 'fa fa-qrcode', 'admin_affiche_avis_index');

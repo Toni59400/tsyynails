@@ -1,0 +1,33 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Générer des cartes cadeaux{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-secondary" href="{{ path('admin_carte_cadeau_index') }}">Toutes les cartes</a>
+{% endblock %}
+
+{% block main %}
+    <form method="post" class="tdb-carte reglages">
+        <p class="tdb-aide">
+            Chaque carte reçoit un code unique et aléatoire. Les cartes créées ne valent rien tant que vous ne les avez pas
+            <strong>activées à la vente</strong> (scan du QR code avec votre téléphone connecté à l'admin) : une carte perdue
+            ou prise sur le stand avant d'être vendue est inutilisable. Validité : 1 an à partir de l'activation.
+        </p>
+        <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre de cartes</label>
+            <input class="form-control" type="number" id="nombre" name="nombre" min="1" max="{{ max }}" step="1" value="{{ saisie.nombre }}" required>
+            <div class="form-text">8 cartes par feuille A4. Maximum {{ max }} par lot.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="montant">Montant de chaque carte (euros)</label>
+            <input class="form-control" type="number" id="montant" name="montant" min="1" max="1000" step="1" value="{{ saisie.montant }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="lot">Nom du lot</label>
+            <input class="form-control" type="text" id="lot" name="lot" maxlength="80" value="{{ saisie.lot }}" placeholder="Marché de Noël 2026 · 30 €" required>
+            <div class="form-text">Pour retrouver et imprimer ces cartes ensemble.</div>
+        </div>
+        <input type="hidden" name="_token" value="{{ csrf_token('cartes_cadeaux_generer') }}">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-gift" aria-hidden="true"></i> Générer et imprimer</button>
+    </form>
+{% endblock %}

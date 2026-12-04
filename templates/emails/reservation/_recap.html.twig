@@ -8,6 +8,9 @@
         </tr>
     {% endfor %}
     <tr><td style="padding:6px 0;border-top:1px solid #e8dcd6;"><strong>Total</strong></td><td style="padding:6px 0;border-top:1px solid #e8dcd6;text-align:right;"><strong>{{ reservation.montantDuCentimes|euros }}</strong></td></tr>
+    {% if reservation.carteCadeauCentimes > 0 %}
+        <tr><td style="padding:6px 0;color:#6f625e;">Carte cadeau</td><td style="padding:6px 0;text-align:right;">− {{ reservation.carteCadeauCentimes|euros }}</td></tr>
+    {% endif %}
     {% if reservation.acompteCentimes > 0 %}
         <tr><td style="padding:6px 0;color:#6f625e;">Acompte</td><td style="padding:6px 0;text-align:right;">{{ reservation.acompteCentimes|euros }}</td></tr>
     {% endif %}

@@ -16,6 +16,11 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        # Consultation d'une carte cadeau par son code : empêche d'essayer des codes en série.
+        carte_cadeau:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
 
 when@test:
     framework:
@@ -34,6 +39,11 @@ when@test:
             questionnaire:
                 policy: sliding_window
                 limit: 5
+                interval: '1 hour'
+                cache_pool: cache.limiteur_test
+            carte_cadeau:
+                policy: sliding_window
+                limit: 30
                 interval: '1 hour'
                 cache_pool: cache.limiteur_test
         cache:

@@ -1,0 +1,22 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Imprimer des cartes cadeaux{% endblock %}
+
+{% block page_actions %}
+    <a class="btn btn-primary" href="{{ path('admin_carte_cadeau_generer') }}"><i class="fa fa-plus" aria-hidden="true"></i> Générer des cartes</a>
+{% endblock %}
+
+{% block main %}
+    <div class="tdb-carte">
+        {% if lots is empty %}
+            <p class="mb-0">Aucune carte pour le moment : commencez par en générer.</p>
+        {% else %}
+            <p class="tdb-aide">Choisissez le lot à imprimer. Seules les cartes encore à vendre (non activées) sont imprimées.</p>
+            <ul>
+                {% for lot in lots %}
+                    <li><a href="{{ path('admin_carte_cadeau_imprimer', {lot: lot}) }}">{{ lot }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}

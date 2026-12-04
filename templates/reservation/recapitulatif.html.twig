@@ -105,6 +105,13 @@
                     {% endif %}
                 {% endif %}
 
+                <div class="champ{{ formulaire.codeCarteCadeau.vars.valid ? '' : ' champ--erreur' }}">
+                    {{ form_label(formulaire.codeCarteCadeau) }}
+                    {{ form_widget(formulaire.codeCarteCadeau) }}
+                    {{ form_help(formulaire.codeCarteCadeau) }}
+                    {{ form_errors(formulaire.codeCarteCadeau) }}
+                </div>
+
                 {% if formulaire.modePaiement is defined %}
                     <fieldset class="champ choix-paiement{{ formulaire.modePaiement.vars.valid ? '' : ' champ--erreur' }}">
                         <legend class="choix-paiement__titre">Comment souhaitez-vous régler ?</legend>

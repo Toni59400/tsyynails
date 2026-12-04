@@ -130,6 +130,14 @@ class Reservation
     #[ORM\Column]
     private int $pointsUtilises = 0;
 
+    /** Carte cadeau utilisée pour régler ce rendez-vous (montant déduit du reste à payer au salon). */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'RESTRICT')]
+    private ?CarteCadeau $carteCadeau = null;
+
+    #[ORM\Column]
+    private int $carteCadeauCentimes = 0;
+
     #[ORM\Column(length: 255, unique: true, nullable: true)]
     private ?string $stripePaymentIntentId = null;
 
@@ -503,7 +511,30 @@ class Reservation
 
     public function getResteAPayerCentimes(): int
     {
-        return max(0, $this->getMontantDuCentimes() - $this->acompteCentimes);
+        return max(0, $this->getMontantDuCentimes() - $this->acompteCentimes - $this->carteCadeauCentimes);
+    }
+
+    public function getCarteCadeau(): ?CarteCadeau
+    {
+        return $this->carteCadeau;
+    }
+
+    public function getCarteCadeauCentimes(): int
+    {
+        return $this->carteCadeauCentimes;
+    }
+
+    /** Une seule carte par rendez-vous ; le montant est plafonné par l'appelant au solde de la carte et au reste à payer. */
+    public function utiliserCarteCadeau(CarteCadeau $carte, int $montantCentimes): void
+    {
+        if (null !== $this->carteCadeau) {
+            throw new \LogicException('Une carte cadeau est déjà utilisée pour ce rendez-vous.');
+        }
+        if ($montantCentimes <= 0 || $montantCentimes > $this->getResteAPayerCentimes()) {
+            throw new \InvalidArgumentException('Montant de carte cadeau invalide.');
+        }
+        $this->carteCadeau = $carte;
+        $this->carteCadeauCentimes = $montantCentimes;
     }
 
     public function getStripePaymentIntentId(): ?string

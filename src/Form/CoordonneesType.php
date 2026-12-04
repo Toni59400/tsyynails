@@ -99,6 +99,13 @@ final class CoordonneesType extends AbstractType
             ]);
         }
 
+        $builder->add('codeCarteCadeau', TextType::class, [
+            'label' => 'Carte cadeau (facultatif)',
+            'required' => false,
+            'help' => 'Saisissez le code inscrit sur votre carte : son montant est déduit du prix, sans acompte à payer en ligne. Le reste se règle au salon.',
+            'attr' => ['autocomplete' => 'off', 'autocapitalize' => 'characters', 'spellcheck' => 'false', 'placeholder' => 'TSYY-XXXX-XXXX-XXXX', 'maxlength' => 30],
+        ]);
+
         $builder->add('accepteConditions', CheckboxType::class, [
             'label' => 'J\'accepte les conditions de réservation (acompte, annulation).',
             'required' => true,

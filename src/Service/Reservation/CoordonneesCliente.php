@@ -36,6 +36,10 @@ final class CoordonneesCliente
     #[Assert\Choice(choices: \App\Entity\Reservation::MODES_PAIEMENT, message: 'Choisissez un mode de paiement.')]
     public string $modePaiement = \App\Entity\Reservation::MODE_CARTE;
 
+    /** Code d'une carte cadeau (facultatif) : déduite du prix, sans acompte en ligne. */
+    #[Assert\Length(max: 30)]
+    public ?string $codeCarteCadeau = null;
+
     /** Case « Créer mon compte pour cumuler des points » (facultatif). */
     public bool $creerCompte = false;
 

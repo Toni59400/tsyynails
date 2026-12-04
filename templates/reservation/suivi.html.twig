@@ -72,7 +72,7 @@
 
             {{ include('reservation/_recap.html.twig', {
                 debut: reservation.debut, fin: reservation.fin, lignes: detail_prix(reservation),
-                a_payer: reservation.montantDuCentimes, acompte: reservation.acompteCentimes,
+                a_payer: reservation.montantDuCentimes, acompte: reservation.acompteCentimes, carte_cadeau: reservation.carteCadeauCentimes,
             }) }}
         </div>
     </div>

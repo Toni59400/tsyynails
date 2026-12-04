@@ -1,0 +1,21 @@
+{% extends '@EasyAdmin/crud/detail.html.twig' %}
+
+{% set carte = entity.instance %}
+
+{% block main %}
+    <section class="tdb-carte">
+        <p>
+            <a class="btn btn-primary" href="{{ path('app_carte_cadeau', {code: carte.code}) }}"><i class="fa fa-qrcode" aria-hidden="true"></i> Page de la carte (activation)</a>
+        </p>
+        {% if carte.annuleeLe is null %}
+            <form method="post" action="{{ path('admin_carte_cadeau_annuler', {entityId: carte.id}) }}"
+                  data-confirmation="Annuler définitivement la carte {{ carte.codeAffiche }} ? Elle ne pourra plus être utilisée.">
+                <input type="hidden" name="_token" value="{{ csrf_token('carte_cadeau_annuler_' ~ carte.id) }}">
+                <button type="submit" class="btn btn-outline-danger"><i class="fa fa-ban" aria-hidden="true"></i> Annuler la carte (perdue, détruite…)</button>
+            </form>
+        {% endif %}
+    </section>
+    <section class="tdb-carte">
+        {{ parent() }}
+    </section>
+{% endblock %}

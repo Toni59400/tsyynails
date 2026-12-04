@@ -1,0 +1,60 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Carte cadeau · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page page--texte">
+        <p class="surtitre">{{ salon.nom }} · {{ salon.ville }}</p>
+        <h1>Carte cadeau de {{ carte.montantCentimes|euros }}</h1>
+
+        <div class="carte-cadeau-etat carte-cadeau-etat--{{ statut }}">
+            <p class="carte-cadeau-etat__code">{{ carte.codeAffiche }}</p>
+            {% if statut == 'active' %}
+                <p><strong>Solde disponible : {{ solde|euros }}</strong></p>
+                <p>Valable jusqu'au {{ carte.expireLe|date_fr('d MMMM yyyy') }}.</p>
+            {% elseif statut == 'generee' %}
+                <p><strong>Carte pas encore activée.</strong> Elle devient valable au moment de son achat.</p>
+            {% elseif statut == 'expiree' %}
+                <p><strong>Carte expirée</strong> le {{ carte.expireLe|date_fr('d MMMM yyyy') }}.</p>
+            {% else %}
+                <p><strong>Cette carte n'est plus valable.</strong></p>
+            {% endif %}
+        </div>
+
+        {% if statut == 'active' and solde > 0 %}
+            <h2>Comment l'utiliser ?</h2>
+            <p>
+                Réservez en ligne et saisissez le code de la carte à la dernière étape, dans le champ « Carte cadeau » :
+                son montant est déduit du prix, sans acompte à payer en ligne. Le reste éventuel se règle au salon,
+                et le solde non utilisé reste sur la carte jusqu'à sa date de fin.
+            </p>
+            <p><a class="bouton" href="{{ path('app_reservation') }}">Réserver un rendez-vous</a></p>
+        {% endif %}
+
+        {% if admin %}
+            <section class="carte-cadeau-admin" aria-labelledby="titre-carte-admin">
+                <h2 id="titre-carte-admin">Gestion (vous êtes connectée)</h2>
+                <p class="page__note">Lot « {{ carte.lot }} » · créée le {{ carte.creeLe|date('d/m/Y') }}
+                    {%- if carte.vendueLe %} · vendue le {{ carte.vendueLe|date('d/m/Y à H:i') }}{% endif %}
+                    {%- if carte.annuleeLe %} · annulée le {{ carte.annuleeLe|date('d/m/Y') }}{% endif %}.</p>
+                <form method="post" class="carte-cadeau-admin__actions">
+                    <input type="hidden" name="_token" value="{{ csrf_token('carte_cadeau_' ~ carte.code) }}">
+                    {% if statut == 'generee' %}
+                        <button type="submit" name="action" value="activer" class="bouton">Activer : carte vendue</button>
+                    {% endif %}
+                </form>
+                <p class="page__note">Pour annuler une carte perdue ou détruite : Admin → Cartes cadeaux.</p>
+            </section>
+        {% endif %}
+
+        <p class="page__note">
+            Carte valable 1 an à partir de son achat, non remboursable et non échangeable contre de l'argent.
+            <a href="{{ path('app_conditions') }}#cartes-cadeaux">Conditions</a>
+        </p>
+    </div>
+{% endblock %}

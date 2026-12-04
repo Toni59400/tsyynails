@@ -57,6 +57,27 @@
             </section>
         {% endif %}
 
+        {% if reservation.carteCadeau %}
+            <section class="tdb-carte" aria-label="Carte cadeau">
+                <p class="mb-0"><i class="fa fa-gift" aria-hidden="true"></i>
+                    Carte cadeau <strong>{{ reservation.carteCadeau.codeAffiche }}</strong> : {{ reservation.carteCadeauCentimes|euros }} déduits du reste à payer.
+                    <a href="{{ path('app_carte_cadeau', {code: reservation.carteCadeau.code}) }}">Voir la carte</a></p>
+            </section>
+        {% elseif reglement_possible %}
+            <section class="tdb-carte" aria-labelledby="titre-carte-cadeau">
+                <h2 id="titre-carte-cadeau" class="tdb-carte__titre">Carte cadeau</h2>
+                <form method="post" action="{{ path('admin_reservation_carte_cadeau', {entityId: reservation.id}) }}" class="d-flex flex-wrap gap-2 align-items-end">
+                    <div>
+                        <label class="form-label" for="code-carte-cadeau">Code de la carte</label>
+                        <input class="form-control" id="code-carte-cadeau" name="code" required maxlength="30" autocomplete="off" placeholder="TSYY-XXXX-XXXX-XXXX">
+                    </div>
+                    <input type="hidden" name="_token" value="{{ csrf_token('reservation_carte_cadeau_' ~ reservation.id) }}">
+                    <button type="submit" class="btn btn-secondary"><i class="fa fa-gift" aria-hidden="true"></i> Déduire la carte cadeau</button>
+                </form>
+                <p class="tdb-aide mt-2">Le montant déduit est plafonné au solde de la carte et au reste à payer.</p>
+            </section>
+        {% endif %}
+
         {% if reglement_possible or reservation.soldeEstRegle %}
             <section class="tdb-carte reglement" aria-labelledby="titre-reglement">
                 <h2 id="titre-reglement" class="tdb-carte__titre">Règlement au rendez-vous</h2>
