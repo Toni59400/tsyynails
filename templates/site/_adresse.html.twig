@@ -6,4 +6,7 @@
     {% if salon.instagram %}
         <br><a href="{{ salon.instagram }}" rel="noopener">Instagram</a>
     {% endif %}
+    {% if salon.facebook %}
+        {% if salon.instagram %} · {% else %}<br>{% endif %}<a href="{{ salon.facebook }}" rel="noopener">Facebook</a>
+    {% endif %}
 </address>

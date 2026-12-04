@@ -35,6 +35,8 @@ final class ReferencementTest extends WebTestCase
         self::assertStringContainsString('€', $salon['priceRange']);
         self::assertNotEmpty($salon['hasOfferCatalog']['itemListElement']);
         self::assertContains('https://www.instagram.com/tsyyart', $salon['sameAs']);
+        self::assertContains('https://www.facebook.com/TsyyArt', $salon['sameAs']);
+        self::assertContains('https://iarabeauty.com/fr/pro/tsyynails', $salon['sameAs']);
         self::assertSame('Arras', $salon['areaServed'][0]['name']);
     }
 

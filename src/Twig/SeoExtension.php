@@ -159,7 +159,7 @@ final class SeoExtension
             ],
             'areaServed' => $this->zone(),
             'openingHoursSpecification' => $horaires ?: null,
-            'sameAs' => null === ($this->salon['instagram'] ?? null) ? null : [$this->salon['instagram']],
+            'sameAs' => $this->profils() ?: null,
             'hasOfferCatalog' => [] === $prestations ? null : [
                 '@type' => 'OfferCatalog',
                 'name' => 'Prestations et tarifs',
@@ -202,6 +202,18 @@ final class SeoExtension
         }
 
         return ['@type' => 'BreadcrumbList', 'itemListElement' => $elements];
+    }
+
+    /**
+     * Réseaux sociaux et autres profils du salon : relient le site à ses comptes pour Google et les IA.
+     *
+     * @return list<string>
+     */
+    private function profils(): array
+    {
+        $autres = array_map('trim', explode(',', (string) ($this->salon['profils'] ?? '')));
+
+        return array_values(array_filter([$this->salon['instagram'] ?? null, $this->salon['facebook'] ?? null, ...$autres]));
     }
 
     /**

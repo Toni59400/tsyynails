@@ -7,6 +7,8 @@
 - Téléphone : {{ salon.telephone|telephone }}
 - Email : {{ salon.email }}
 {% if salon.instagram %}- Instagram : {{ salon.instagram }}
+{% endif %}{% if salon.facebook %}- Facebook : {{ salon.facebook }}
+{% endif %}{% if salon.profils %}- Autres profils : {{ salon.profils|split(',')|map(p => p|trim)|join(', ') }}
 {% endif %}- Zone desservie : {{ salon.zone }}
 - Réservation en ligne : {{ url('app_reservation') }} (acompte de {{ acompte_pourcentage }} % bloqué sur la carte, débité seulement à la validation)
 
