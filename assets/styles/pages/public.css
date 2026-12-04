@@ -1949,3 +1949,73 @@ a.jour:hover {
     margin: 0 calc(var(--space) * 2) calc(var(--space) * 2);
     color: var(--color-muted);
 }
+
+/* Encart « Prochain événement » de l'accueil (univers noir et or, comme Instagram) */
+.evenement {
+    padding-block: calc(var(--space) * 3);
+    background: var(--color-noir);
+    color: var(--color-ivoire);
+}
+
+.evenement__grille {
+    display: flex;
+    gap: calc(var(--space) * 2.5);
+    align-items: flex-start;
+}
+
+.evenement__date {
+    display: grid;
+    flex: none;
+    width: 4.5rem;
+    margin: 0;
+    padding: var(--space) 0;
+    border: 1px solid var(--color-or);
+    border-radius: var(--radius);
+    text-align: center;
+    line-height: 1.1;
+}
+
+.evenement__jour {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: var(--color-or-clair);
+}
+
+.evenement__mois {
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.evenement__texte p {
+    margin: 0 0 calc(var(--space) / 2);
+}
+
+.evenement__surtitre {
+    margin: 0 0 calc(var(--space) / 2);
+    color: var(--color-or-clair);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.evenement__nom {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+}
+
+.evenement__infos::first-letter {
+    text-transform: uppercase;
+}
+
+.evenement__description,
+.evenement__suivants {
+    color: #d9cfc9;
+    font-size: 0.95rem;
+}
+
+.evenement a {
+    color: var(--color-or-clair);
+}

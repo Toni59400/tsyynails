@@ -47,6 +47,14 @@
 {{ q.reponse }}
 
 {% endfor %}
+{% set evenements = evenements_a_venir() %}
+{% if evenements is not empty %}
+## Prochains événements
+
+{% for e in evenements %}- {{ e.debut|date_fr('d MMMM yyyy') }} : {{ e.nom }}, {{ e.lieu }}{% if e.lieu != e.ville %}, {{ e.ville }}{% endif %}{% if e.lien %} ({{ e.lien }}){% endif %}
+{% endfor %}
+
+{% endif %}
 ## Pages utiles
 
 - [Prestations et tarifs]({{ url('app_prestations') }})

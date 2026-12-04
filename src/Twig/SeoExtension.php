@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
+use App\Entity\Evenement;
 use App\Entity\Photo;
 use App\Entity\Prestation;
 use App\Entity\QuestionFrequente;
@@ -176,6 +177,42 @@ final class SeoExtension
                 ]),
                 $this->filAriane($etapes),
             ],
+        ]);
+    }
+
+    /**
+     * Événements à venir où le salon est présent (schema.org Event, lieu et dates exacts).
+     *
+     * @param list<Evenement> $evenements
+     */
+    #[AsTwigFunction('donnees_structurees_evenements', isSafe: ['html'])]
+    public function donneesStructureesEvenements(array $evenements): string
+    {
+        return $this->json([
+            '@context' => 'https://schema.org',
+            '@graph' => array_map(fn (Evenement $e): array => array_filter([
+                '@type' => 'Event',
+                'name' => \sprintf('%s · %s', $e->getNom(), $this->salon['nom']),
+                'description' => $e->getDescription() ?? \sprintf('%s présente à %s, %s.', $this->salon['nom'], $e->getNom(), $e->getVille()),
+                'startDate' => $e->getDebut()->format(\DATE_ATOM),
+                'endDate' => $e->getFin()->format(\DATE_ATOM),
+                'eventStatus' => 'https://schema.org/EventScheduled',
+                'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+                'location' => [
+                    '@type' => 'Place',
+                    'name' => $e->getLieu(),
+                    'address' => array_filter([
+                        '@type' => 'PostalAddress',
+                        'streetAddress' => $e->getAdresse(),
+                        'addressLocality' => $e->getVille(),
+                        'addressCountry' => 'FR',
+                    ]),
+                ],
+                'url' => $e->getLien() ?? $this->url('app_accueil'),
+                'image' => $this->absolu($this->assets->getUrl(self::IMAGE_PARTAGE)),
+                'organizer' => ['@id' => $this->idSalon()],
+                'performer' => ['@id' => $this->idSalon()],
+            ]), $evenements),
         ]);
     }
 

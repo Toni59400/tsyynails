@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
+use App\Entity\Evenement;
 use App\Entity\HoraireOuverture;
 use App\Entity\Indisponibilite;
+use App\Repository\EvenementRepository;
 use App\Repository\HoraireOuvertureRepository;
 use App\Repository\IndisponibiliteRepository;
 use Psr\Clock\ClockInterface;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * Horaires et fermetures affichés sur le site (pied de page, infos pratiques).
+ * Horaires, fermetures et événements affichés sur le site (pied de page, infos pratiques, accueil).
  */
 final class PlanningExtension
 {
     public function __construct(
         private readonly HoraireOuvertureRepository $horaires,
         private readonly IndisponibiliteRepository $indisponibilites,
+        private readonly EvenementRepository $evenements,
         private readonly ClockInterface $clock,
     ) {
     }
@@ -42,6 +45,17 @@ final class PlanningExtension
         }
 
         return $semaine;
+    }
+
+    /**
+     * Événements publiés pas encore terminés (encart « Prochain événement » de l'accueil, llms.txt).
+     *
+     * @return list<Evenement>
+     */
+    #[AsTwigFunction('evenements_a_venir')]
+    public function evenementsAVenir(int $limite = 3): array
+    {
+        return $this->evenements->findAVenir($this->clock->now(), $limite);
     }
 
     /**

@@ -1,10 +1,15 @@
 {% extends 'layout/public.html.twig' %}
 
+{% set evenements = evenements_a_venir() %}
+
 {% block title %}{{ salon.nom }} · {{ salon.activite }} à {{ salon.ville }}{% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_salon() }}</script>
+    {% if evenements is not empty %}
+        <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_evenements(evenements) }}</script>
+    {% endif %}
 {% endblock %}
 
 {% block contenu %}
@@ -36,6 +41,8 @@
             {% endif %}
         </div>
     </section>
+
+    {{ include('site/_evenements.html.twig') }}
 
     {% if prestations is not empty %}
         <section class="section" aria-labelledby="titre-prestations">

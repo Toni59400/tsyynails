@@ -1,0 +1,36 @@
+{#
+    Encart « Prochain événement » de l'accueil : le plus proche mis en avant, les suivants en liste.
+    Variable : evenements (à venir, triés par date). Rien n'est affiché sans événement.
+#}
+{% if evenements is not empty %}
+    {% set prochain = evenements|first %}
+    <section class="evenement" aria-labelledby="titre-evenement">
+        <div class="conteneur evenement__grille">
+            <p class="evenement__date" aria-hidden="true">
+                <span class="evenement__jour">{{ prochain.debut|date_fr('d') }}</span>
+                <span class="evenement__mois">{{ prochain.debut|date_fr('MMM') }}</span>
+            </p>
+            <div class="evenement__texte">
+                <h2 id="titre-evenement" class="evenement__surtitre">Prochain événement</h2>
+                <p class="evenement__nom">{{ prochain.nom }}</p>
+                <p class="evenement__infos">
+                    {% if prochain.surUneJournee %}
+                        {{ prochain.debut|date_fr("EEEE d MMMM") }}, {{ prochain.debut|date_fr("H'h'mm")|replace({'h00': 'h'}) }} – {{ prochain.fin|date_fr("H'h'mm")|replace({'h00': 'h'}) }}
+                    {% else %}
+                        Du {{ prochain.debut|date_fr("EEEE d MMMM") }} au {{ prochain.fin|date_fr("EEEE d MMMM") }}
+                    {% endif %}
+                    · {{ prochain.lieu }}{% if prochain.lieu != prochain.ville %}, {{ prochain.ville }}{% endif %}
+                </p>
+                {% if prochain.description %}<p class="evenement__description">{{ prochain.description }}</p>{% endif %}
+                {% if prochain.lien %}<p><a href="{{ prochain.lien }}" rel="noopener" target="_blank">En savoir plus<span class="visuellement-cache"> sur {{ prochain.nom }} (nouvel onglet)</span></a></p>{% endif %}
+                {% if evenements|length > 1 %}
+                    <p class="evenement__suivants">Puis :
+                        {% for evenement in evenements|slice(1) %}
+                            {{ evenement.nom }} ({{ evenement.ville }}), le {{ evenement.debut|date_fr('d MMMM') }}{{ loop.last ? '.' : ' ; ' }}
+                        {% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endif %}

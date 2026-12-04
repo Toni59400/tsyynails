@@ -93,6 +93,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Planning');
         yield MenuItem::linkTo(HoraireOuvertureCrudController::class, 'Horaires d\'ouverture', 'fa fa-clock');
         yield MenuItem::linkTo(IndisponibiliteCrudController::class, 'Congés et fermetures', 'fa fa-umbrella-beach');
+        yield MenuItem::linkTo(EvenementCrudController::class, 'Événements', 'fa fa-champagne-glasses');
 
         yield MenuItem::section();
         yield MenuItem::linkToRoute('Voir le site', 'fa fa-globe', 'app_accueil');
