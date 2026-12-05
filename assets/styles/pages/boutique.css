@@ -209,6 +209,58 @@
     color: var(--color-muted);
 }
 
+/* Guide des tailles (page publique) : récapitulatif, appel à commander, tableau */
+.guide-page__outil {
+    scroll-margin-top: calc(var(--space) * 10);
+}
+
+.resume-tailles {
+    margin-top: calc(var(--space) * 2);
+    padding: calc(var(--space) * 2);
+    background: var(--color-surface-douce);
+    border-radius: var(--radius);
+}
+
+.resume-tailles h3 {
+    margin-top: 0;
+}
+
+.resume-tailles__liste {
+    display: grid;
+    gap: calc(var(--space) / 2) calc(var(--space) * 3);
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    margin: 0 0 var(--space);
+    padding: 0;
+    list-style: none;
+}
+
+.guide-cta {
+    max-width: 48rem;
+    margin: calc(var(--space) * 4) 0;
+    padding: calc(var(--space) * 3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius);
+}
+
+.guide-cta h2 {
+    margin-top: 0;
+}
+
+.guide-cta__choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space);
+    margin: calc(var(--space) * 2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.guide-page__tableau table {
+    min-width: 0;
+    max-width: 24rem;
+}
+
 /* Taille réelle : jamais réduite par une règle générale (largeur exacte en pixels). */
 .ongle-reel {
     flex: none;

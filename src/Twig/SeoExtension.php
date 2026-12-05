@@ -140,6 +140,70 @@ final class SeoExtension
     }
 
     /**
+     * Guide des tailles d'ongles : Article, méthode de mesure (HowTo), questions fréquentes et fil d'Ariane.
+     *
+     * @param list<array{0: string, 1: string}>              $etapesMesure intitulé, explication
+     * @param list<array{question: string, reponse: string}> $questions
+     * @param array<string, string>                          $etapes       libellé => URL absolue (la dernière est la page)
+     */
+    #[AsTwigFunction('donnees_structurees_guide_tailles', isSafe: ['html'])]
+    public function donneesStructureesGuideTailles(string $titre, string $description, string $publieLe, array $etapesMesure, array $questions, array $etapes): string
+    {
+        $url = (string) ($etapes[array_key_last($etapes)] ?? '');
+        $image = $this->absolu($this->assets->getUrl(self::IMAGE_PARTAGE));
+
+        return $this->json([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Article',
+                    '@id' => $url.'#article',
+                    'headline' => $titre,
+                    'description' => $description,
+                    'url' => $url,
+                    'mainEntityOfPage' => $url,
+                    'inLanguage' => 'fr-FR',
+                    'datePublished' => $publieLe,
+                    'image' => $image,
+                    'author' => ['@type' => 'Person', 'name' => $this->salon['responsable_publication'] ?? $this->salon['nom'], 'jobTitle' => $this->salon['activite']],
+                    'publisher' => ['@id' => $this->idSalon()],
+                    'about' => ['@type' => 'Thing', 'name' => 'Taille des ongles pour press-on et capsules'],
+                ],
+                [
+                    '@type' => 'HowTo',
+                    '@id' => $url.'#mesure',
+                    'name' => 'Mesurer ses ongles pour trouver sa taille de press-on',
+                    'description' => $description,
+                    'inLanguage' => 'fr-FR',
+                    'totalTime' => 'PT3M',
+                    'image' => $image,
+                    'tool' => [
+                        ['@type' => 'HowToTool', 'name' => 'Un smartphone, une tablette ou un ordinateur'],
+                        ['@type' => 'HowToTool', 'name' => 'Une carte au format standard (carte de fidélité, carte de transport)'],
+                    ],
+                    'step' => array_map(static fn (array $etape, int $i): array => [
+                        '@type' => 'HowToStep',
+                        'position' => $i + 1,
+                        'name' => $etape[0],
+                        'text' => $etape[1],
+                        'url' => $url.'#outil',
+                    ], $etapesMesure, array_keys($etapesMesure)),
+                ],
+                [
+                    '@type' => 'FAQPage',
+                    '@id' => $url.'#faq',
+                    'mainEntity' => array_map(static fn (array $q): array => [
+                        '@type' => 'Question',
+                        'name' => $q['question'],
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q['reponse']],
+                    ], $questions),
+                ],
+                $this->filAriane($etapes),
+            ],
+        ]);
+    }
+
+    /**
      * Page Nail art : service, options à leur prix (suppléments) et fil d'Ariane.
      *
      * @param list<Supplement>      $options

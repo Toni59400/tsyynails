@@ -77,6 +77,7 @@
 - [Infos pratiques et contact]({{ url('app_infos') }})
 - [Questions fréquentes]({{ url('app_faq') }})
 - [Nail art à {{ salon.ville }} : styles, options et tarifs]({{ url('app_nail_art') }})
+- [Guide des tailles d'ongles]({{ url('app_guide_tailles') }}) : outil gratuit pour mesurer la largeur de chaque ongle à l'écran, à l'échelle réelle, et trouver sa taille de press-on ou de capsules ; méthodes au mètre ruban, tableau des tailles (taille 0 la plus large) et conseils
 {% if boutique_ouverte() %}- [Press-on faits main]({{ url('app_boutique') }}) : modèles de la collection, création ongle par ongle ou d'après une photo d'inspiration ; kits de 10 faux ongles amovibles à vos tailles (prises à l'écran à l'échelle réelle), livrés en France ou à retirer au salon
 {% endif %}{% for slug, article in constant('App\\Controller\\ConseilsController::ARTICLES') %}- [{{ article[0] }}]({{ url('app_conseil', {slug: slug}) }}) : {{ article[1] }}
 {% endfor %}- [Conditions de réservation]({{ url('app_conditions') }})

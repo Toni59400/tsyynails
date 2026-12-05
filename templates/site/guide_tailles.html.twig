@@ -1,0 +1,231 @@
+{#
+    Guide des tailles d'ongles (page publique) : outil de mesure à l'échelle réelle du tunnel de commande
+    (contrôleur Stimulus taille-ongles, tailles gardées dans le navigateur), méthodes, tableau des tailles et FAQ.
+    Boutons de commande seulement quand la boutique est ouverte.
+#}
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}{{ titre }} · {{ salon.nom }}{% endblock %}
+{% block description %}{{ description }}{% endblock %}
+
+{% set etapes_ariane = {
+    'Accueil': url('app_accueil'),
+    'Guide des tailles d\'ongles': url('app_guide_tailles'),
+} %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_guide_tailles(titre, description, publie_le, etapes, questions, etapes_ariane) }}</script>
+{% endblock %}
+
+{% import 'boutique/_ligne_taille.html.twig' as outil %}
+
+{% block contenu %}
+    <div class="conteneur page boutique guide-page">
+        {{ include('site/_fil_ariane.html.twig', {etapes: etapes_ariane}) }}
+
+        <header class="boutique__entete">
+            <p class="boutique__surtitre">Press-on et capsules</p>
+            <h1>Mesurer ses ongles : trouvez votre taille de press-on</h1>
+            <p class="boutique__chapo">
+                Votre taille d'ongle, c'est la <strong>largeur de chaque ongle à son endroit le plus large</strong>, d'un bord à l'autre.
+                L'outil ci-dessous affiche les capsules <strong>à la taille réelle sur votre écran</strong> : posez votre doigt dessus
+                et gardez celle qui couvre votre ongle. Gratuit, sans inscription, environ 2 minutes.
+            </p>
+            <p><a class="bouton" href="#outil">Mesurer mes ongles</a></p>
+        </header>
+
+        <section id="outil" class="guide-tailles guide-page__outil" aria-labelledby="titre-outil"
+                 data-controller="taille-ongles"
+                 data-taille-ongles-tailles-value="{{ tailles|json_encode(constant('JSON_FORCE_OBJECT')) }}"
+                 data-taille-ongles-memoriser-value="true">
+            <h2 id="titre-outil" class="visuellement-cache">Outil de mesure des ongles</h2>
+
+            <section class="guide-tailles__etalonnage" data-taille-ongles-target="etalonnage" aria-labelledby="titre-etalonnage">
+                <h3 id="titre-etalonnage">1. Réglez votre écran à la taille réelle</h3>
+                <p>
+                    Posez une carte au format standard (carte de fidélité, carte de transport…) contre l'écran, dans le coin du cadre,
+                    puis ajustez le cadre jusqu'à ce qu'il fasse <strong>exactement</strong> la taille de la carte.
+                </p>
+                <p class="page__note">Ce réglage est gardé sur cet appareil : vous n'aurez pas à le refaire. Gardez le même zoom pendant toute la mesure.</p>
+
+                <div class="carte-etalon" data-taille-ongles-target="carte" aria-hidden="true">
+                    <span class="carte-etalon__puce"></span>
+                </div>
+
+                <div class="guide-tailles__reglage">
+                    <button type="button" class="bouton-rond" data-action="taille-ongles#affiner" data-taille-ongles-pas-param="-0.02" aria-label="Cadre plus petit">−</button>
+                    <label class="visuellement-cache" for="curseur-echelle">Taille du cadre</label>
+                    <input id="curseur-echelle" type="range" min="1.5" max="12" step="0.01" data-taille-ongles-target="curseur" data-action="input->taille-ongles#ajuster">
+                    <button type="button" class="bouton-rond" data-action="taille-ongles#affiner" data-taille-ongles-pas-param="0.02" aria-label="Cadre plus grand">+</button>
+                </div>
+                <p>
+                    Vérification : cette règle mesure 2 cm.
+                    <span class="regle-2cm" data-taille-ongles-target="echelle" aria-hidden="true"></span>
+                </p>
+                <button type="button" class="bouton bouton--secondaire" data-action="taille-ongles#valider">Le cadre a la taille de ma carte</button>
+            </section>
+
+            <div class="guide-tailles__guide" data-taille-ongles-target="guide">
+                <h3>2. Trouvez la taille de chaque ongle</h3>
+                <p class="guide-tailles__consigne" data-js>
+                    Posez votre doigt à plat sur le dessin de la capsule : elle doit couvrir votre ongle <strong>d'un bord à l'autre</strong>,
+                    sans dépasser sur la peau. Entre deux tailles, prenez la plus large : elle s'affine à la lime.
+                </p>
+                <noscript>
+                    <p class="alerte alerte--info">Sans JavaScript, les capsules ne peuvent pas être dessinées à l'échelle : utilisez le tableau des tailles plus bas avec une mesure au mètre ruban.</p>
+                </noscript>
+
+                <div class="guide-tailles__options">
+                    <div class="champ champ--case">
+                        <input type="checkbox" id="mains-differentes" data-taille-ongles-target="differentes" data-action="taille-ongles#basculerMains">
+                        <label for="mains-differentes">Mes deux mains ont des tailles différentes (10 tailles)</label>
+                    </div>
+                    <div class="champ champ--case" data-js>
+                        <input type="checkbox" id="mode-mesure" data-taille-ongles-target="modeMesure" data-action="taille-ongles#basculerMesure">
+                        <label for="mode-mesure">J'ai mesuré mes ongles au mètre ruban (en mm, au plus large)</label>
+                    </div>
+                </div>
+
+                <fieldset class="guide-tailles__main">
+                    <legend><span data-libelle-main>Main gauche</span><span class="visuellement-cache"> Tailles</span></legend>
+                    {% for numero, nom in doigts %}
+                        {{ outil.ligne('g' ~ numero, nom, 'gauche', tailles, null) }}
+                    {% endfor %}
+                </fieldset>
+
+                <fieldset class="guide-tailles__main" data-taille-ongles-target="mainDroite">
+                    <legend>Main droite <span class="page__note">(seulement si elle diffère de la gauche)</span></legend>
+                    {% for numero, nom in doigts %}
+                        {{ outil.ligne('d' ~ numero, nom, 'droite', tailles, null) }}
+                    {% endfor %}
+                </fieldset>
+
+                <div class="resume-tailles" data-taille-ongles-target="resume" data-js aria-labelledby="titre-resume" role="region">
+                    <h3 id="titre-resume">3. Vos tailles</h3>
+                    <ul class="resume-tailles__liste" data-liste role="list"></ul>
+                    <p class="page__note" data-si-complet hidden>
+                        Vos tailles sont gardées sur cet appareil{% if boutique %} : elles seront déjà remplies quand vous commanderez vos press-on{% endif %}.
+                    </p>
+                    <p data-si-complet hidden>
+                        <button type="button" class="bouton bouton--secondaire" data-action="taille-ongles#copier" data-taille-ongles-target="copie">Copier mes tailles</button>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="guide-cta" aria-labelledby="titre-cta">
+            {% if boutique %}
+                <h2 id="titre-cta">Vos tailles sont prêtes : vos press-on aussi</h2>
+                <p>Des press-on faits main, fabriqués un par un à la largeur exacte de chacun de vos ongles. Livrés en France ou retirés au salon.</p>
+                <ul class="guide-cta__choix" role="list">
+                    {% if createur %}
+                        <li><a class="bouton" href="{{ path('app_boutique_commencer') }}">Créer mes press-on à ces tailles</a></li>
+                    {% endif %}
+                    <li><a class="bouton{{ createur ? ' bouton--secondaire' }}" href="{{ path('app_boutique') }}#collection">Voir la collection</a></li>
+                    <li><a class="bouton bouton--secondaire" href="{{ path('app_boutique_devis') }}">Envoyer mon inspiration</a></li>
+                </ul>
+            {% else %}
+                <h2 id="titre-cta">Des press-on faits main, à vos tailles</h2>
+                <p>
+                    Les press-on {{ salon.nom }} arrivent bientôt sur le site, fabriqués à la main à la largeur exacte de chacun de vos ongles.
+                    Vos tailles restent gardées sur cet appareil.
+                </p>
+                <ul class="guide-cta__choix" role="list">
+                    {% if salon.instagram %}
+                        <li><a class="bouton" href="{{ salon.instagram }}" rel="noopener">Suivre l'ouverture sur Instagram</a></li>
+                    {% endif %}
+                    <li><a class="bouton{{ salon.instagram ? ' bouton--secondaire' }}" href="{{ path('app_reservation') }}">Réserver une pose au salon</a></li>
+                </ul>
+            {% endif %}
+        </section>
+
+        <div class="page--texte">
+            <section aria-labelledby="titre-etapes">
+                <h2 id="titre-etapes">Mesurer ses ongles à l'écran, étape par étape</h2>
+                <ol class="boutique__etapes">
+                    {% for etape in etapes %}
+                        <li><strong>{{ etape[0] }}.</strong> {{ etape[1] }}</li>
+                    {% endfor %}
+                </ol>
+            </section>
+
+            <section aria-labelledby="titre-methodes">
+                <h2 id="titre-methodes">Mesurer ses ongles sans écran</h2>
+                <ul class="boutique__contenu">
+                    <li>
+                        <strong>Au mètre ruban souple (couture) :</strong> posez-le sur l'ongle à l'endroit le plus large et suivez sa courbe,
+                        d'un bord à l'autre. Notez la largeur en millimètres.
+                    </li>
+                    <li>
+                        <strong>Au ruban adhésif :</strong> collez un morceau de ruban sur l'ongle, marquez les deux bords au feutre,
+                        décollez-le et mesurez l'écart sur une règle.
+                    </li>
+                    <li>
+                        <strong>Ensuite :</strong> cochez « J'ai mesuré mes ongles au mètre ruban » dans l'outil et saisissez vos largeurs :
+                        la taille correspondante est choisie pour vous. Ou reportez-vous au tableau ci-dessous.
+                    </li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="titre-tableau">
+                <h2 id="titre-tableau">Tableau des tailles de press-on</h2>
+                <p>
+                    Chaque taille correspond à une largeur de capsule. La taille 0 est la plus large (le plus souvent le pouce),
+                    la taille {{ tailles|keys|last }} la plus étroite (le plus souvent l'auriculaire).
+                </p>
+                <div class="tableau-defilant guide-page__tableau">
+                    <table>
+                        <caption class="visuellement-cache">Largeur de capsule pour chaque taille</caption>
+                        <thead>
+                            <tr><th scope="col">Taille</th><th scope="col">Largeur de la capsule</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for numero, largeur in tailles %}
+                                <tr><th scope="row">Taille {{ numero }}</th><td>{{ largeur|number_format(1, ',') }} mm</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="page__note">La numérotation varie d'une marque à l'autre : comparez toujours les largeurs en millimètres.</p>
+            </section>
+
+            <section aria-labelledby="titre-conseils">
+                <h2 id="titre-conseils">Bien choisir sa taille</h2>
+                <ul class="boutique__contenu">
+                    <li><strong>Entre deux tailles, prenez la plus large :</strong> elle s'affine à la lime, alors qu'une capsule trop étroite se décolle.</li>
+                    <li><strong>Mesurez les deux mains :</strong> une taille d'écart sur un ou deux doigts est fréquente.</li>
+                    <li><strong>Mesurez l'ongle naturel</strong>, sans gel ni capsule : une pose épaisse élargit l'ongle.</li>
+                    <li><strong>Ongle très bombé :</strong> suivez la courbe de l'ongle, pas une ligne droite d'un bord à l'autre.</li>
+                </ul>
+            </section>
+
+            <section class="faq-press-on" aria-labelledby="titre-faq">
+                <h2 id="titre-faq">Questions fréquentes sur la taille des ongles</h2>
+                {% for q in questions %}
+                    <details class="faq-press-on__question">
+                        <summary>{{ q.question }}</summary>
+                        <p>{{ q.reponse }}</p>
+                    </details>
+                {% endfor %}
+            </section>
+        </div>
+
+        <section class="section" aria-labelledby="titre-autres">
+            <h2 id="titre-autres" class="section__titre">À lire aussi</h2>
+            <ul class="liste-liens">
+                {% if boutique %}
+                    <li><a href="{{ path('app_boutique') }}">Press-on faits main, à vos tailles</a></li>
+                {% endif %}
+                <li><a href="{{ path('app_conseils') }}">Conseils pour des ongles en bonne santé</a></li>
+                <li><a href="{{ path('app_nail_art') }}">Nail art à {{ salon.ville }}</a></li>
+                <li><a href="{{ path('app_prestations') }}">Prestations et tarifs au salon</a></li>
+            </ul>
+        </section>
+    </div>
+{% endblock %}

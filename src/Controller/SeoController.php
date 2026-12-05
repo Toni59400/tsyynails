@@ -26,6 +26,7 @@ final class SeoController extends AbstractController
         'app_nail_art',
         'app_galerie',
         'app_conseils',
+        'app_guide_tailles',
         'app_infos',
         'app_faq',
         'app_reservation',

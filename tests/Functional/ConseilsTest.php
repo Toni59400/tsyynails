@@ -36,7 +36,8 @@ final class ConseilsTest extends WebTestCase
             self::assertSame('Article', $ld['@graph'][0]['@type']);
             self::assertSame('BreadcrumbList', $ld['@graph'][1]['@type']);
             self::assertSelectorExists('a[href="/reservation"]');
-            self::assertSelectorCount(\count(ConseilsController::ARTICLES), '.liste-liens li', 'Les autres articles et le nail art.');
+            self::assertSelectorCount(\count(ConseilsController::ARTICLES) + 1, '.liste-liens li', 'Les autres articles, le nail art et le guide des tailles.');
+            self::assertSelectorExists('.liste-liens a[href="/guide-des-tailles-ongles"]');
         }
     }
 
@@ -69,7 +70,7 @@ final class ConseilsTest extends WebTestCase
     {
         $crawler = $this->client->request('GET', '/conseils');
         self::assertResponseIsSuccessful();
-        self::assertCount(\count(ConseilsController::ARTICLES) + 1, $crawler->filter('.carte-conseil'));
+        self::assertCount(\count(ConseilsController::ARTICLES) + 2, $crawler->filter('.carte-conseil'), 'Articles, nail art et guide des tailles.');
         self::assertSelectorExists('.navigation a[href="/nail-art"]');
         self::assertSelectorExists('.navigation a[href="/conseils"][aria-current="page"]');
 

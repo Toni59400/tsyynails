@@ -13,15 +13,20 @@ import { ongleEchelleReelle } from '../press_on/rendu.js';
  * à plat dessus et choisit la taille qui couvre son ongle d'un bord à l'autre.
  *
  * Sans JavaScript, les listes de tailles restent utilisables (cliente qui connaît ses tailles).
+ *
+ * Guide des tailles (page publique) : memoriser = vrai garde aussi les tailles choisies dans ce navigateur,
+ * pour les retrouver dans le tunnel de commande (pré-remplies si la cliente n'a encore rien choisi),
+ * et la cible « resume » affiche le récapitulatif à copier.
  */
 const CARTE_LARGEUR_MM = 85.6;
 const CARTE_HAUTEUR_MM = 53.98;
 const CLE_ECHELLE = 'tsyy.pressOn.pxParMm';
+const CLE_TAILLES = 'tsyy.pressOn.tailles';
 const ECHELLE_CSS = 96 / 25.4;
 
 export default class extends Controller {
-    static targets = ['carte', 'curseur', 'etalonnage', 'guide', 'ligne', 'dessin', 'choix', 'mesure', 'mainDroite', 'differentes', 'echelle', 'modeMesure'];
-    static values = { tailles: Object };
+    static targets = ['carte', 'curseur', 'etalonnage', 'guide', 'ligne', 'dessin', 'choix', 'mesure', 'mainDroite', 'differentes', 'echelle', 'modeMesure', 'resume', 'copie'];
+    static values = { tailles: Object, memoriser: { type: Boolean, default: false } };
 
     connect() {
         // Tailles triées de la plus large à la plus étroite : [[numéro, largeur], …]
@@ -30,6 +35,7 @@ export default class extends Controller {
         this.pxParMm = memorisee > 1 && memorisee < 20 ? memorisee : ECHELLE_CSS;
         this.curseurTarget.value = this.pxParMm;
         this.element.classList.add('guide-tailles--js');
+        this.reprendre();
         this.basculerMains();
         this.dessinerCarte();
         if (memorisee > 1) {
@@ -37,6 +43,95 @@ export default class extends Controller {
             this.etalonnageTarget.dataset.dejaFait = 'oui';
         }
         this.dessinerTout();
+        this.resumer();
+    }
+
+    /** Tailles déjà prises sur le guide : reprises seulement si aucune n'est encore choisie ici. */
+    reprendre() {
+        const listes = this.ligneTargets.map((ligne) => ligne.querySelector('select'));
+        if (listes.some((liste) => liste.value !== '')) {
+            return;
+        }
+        let gardees = null;
+        try {
+            gardees = JSON.parse(window.localStorage?.getItem(CLE_TAILLES) ?? 'null');
+        } catch {
+            return;
+        }
+        if (!gardees || typeof gardees.tailles !== 'object') {
+            return;
+        }
+        this.differentesTarget.checked = Boolean(gardees.differentes);
+        listes.forEach((liste) => {
+            const valeur = String(gardees.tailles[liste.closest('[data-taille-ongles-target="ligne"]').dataset.doigt] ?? '');
+            if (valeur !== '' && [...liste.options].some((option) => option.value === valeur)) {
+                liste.value = valeur;
+            }
+        });
+    }
+
+    /** Après chaque changement : mémorisation (guide) et récapitulatif. */
+    apresChangement() {
+        if (this.memoriserValue) {
+            const tailles = {};
+            this.lignesActives().forEach((ligne) => {
+                const valeur = ligne.querySelector('select').value;
+                if (valeur !== '') {
+                    tailles[ligne.dataset.doigt] = valeur;
+                }
+            });
+            try {
+                window.localStorage?.setItem(CLE_TAILLES, JSON.stringify({ differentes: this.differentesTarget.checked, tailles }));
+            } catch {
+                // Navigation privée : les tailles ne sont simplement pas gardées.
+            }
+        }
+        this.resumer();
+    }
+
+    lignesActives() {
+        return this.ligneTargets.filter((ligne) => !ligne.querySelector('select').disabled);
+    }
+
+    /** Récapitulatif « Vos tailles » (guide uniquement). */
+    resumer() {
+        if (!this.hasResumeTarget) {
+            return;
+        }
+        const differentes = this.differentesTarget.checked;
+        const lignes = this.lignesActives();
+        const elements = lignes.map((ligne) => {
+            const valeur = ligne.querySelector('select').value;
+            const largeur = Number(this.taillesValue[valeur]);
+            const nom = differentes ? `${ligne.dataset.nom} ${ligne.dataset.doigt.startsWith('g') ? 'gauche' : 'droit'}` : ligne.dataset.nom;
+            return { nom, valeur, texte: largeur ? `taille ${valeur} · ${largeur.toLocaleString('fr-FR')} mm` : 'à choisir' };
+        });
+        const liste = this.resumeTarget.querySelector('[data-liste]');
+        liste.replaceChildren(...elements.map(({ nom, texte }) => {
+            const li = document.createElement('li');
+            const strong = document.createElement('strong');
+            strong.textContent = `${nom} : `;
+            li.append(strong, texte);
+            return li;
+        }));
+        const complet = elements.length > 0 && elements.every(({ valeur }) => valeur !== '');
+        this.resumeTarget.dataset.complet = complet ? 'oui' : 'non';
+        this.resumeTarget.querySelectorAll('[data-si-complet]').forEach((bloc) => { bloc.hidden = !complet; });
+        this.texteResume = elements.map(({ nom, texte }) => `${nom} : ${texte}`).join('\n');
+    }
+
+    async copier() {
+        const texte = `Mes tailles d'ongles\n${this.texteResume ?? ''}`;
+        try {
+            await navigator.clipboard.writeText(texte);
+            if (this.hasCopieTarget) {
+                this.copieTarget.textContent = 'Tailles copiées';
+            }
+        } catch {
+            if (this.hasCopieTarget) {
+                this.copieTarget.textContent = 'Copie impossible : notez vos tailles ci-dessus';
+            }
+        }
     }
 
     ajuster() {
@@ -76,6 +171,9 @@ export default class extends Controller {
         this.element.querySelectorAll('[data-libelle-main]').forEach((libelle) => {
             libelle.hidden = !differentes;
         });
+        if (this.liste) {
+            this.apresChangement();
+        }
     }
 
     basculerMesure() {
@@ -85,6 +183,7 @@ export default class extends Controller {
 
     changer(evenement) {
         this.dessinerLigne(evenement.target.closest('[data-taille-ongles-target="ligne"]'));
+        this.apresChangement();
     }
 
     /** Boutons « plus étroit » / « plus large » : taille voisine. */
@@ -96,6 +195,7 @@ export default class extends Controller {
         if (suivant >= 0 && suivant < this.liste.length) {
             liste.value = this.liste[suivant][0];
             this.dessinerLigne(ligne);
+            this.apresChangement();
         }
     }
 
@@ -110,6 +210,7 @@ export default class extends Controller {
         const ligne = evenement.target.closest('[data-taille-ongles-target="ligne"]');
         ligne.querySelector('select').value = choix[0];
         this.dessinerLigne(ligne);
+        this.apresChangement();
     }
 
     dessinerTout() {

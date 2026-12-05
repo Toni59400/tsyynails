@@ -1,0 +1,37 @@
+{#
+    Ligne d'un doigt de l'outil de mesure (contrôleur Stimulus taille-ongles) : liste des tailles,
+    boutons taille voisine, saisie au mètre ruban et capsule dessinée à l'échelle réelle.
+    Utilisée par l'étape « tailles » du tunnel de commande et par le guide des tailles.
+#}
+{% macro ligne(doigt, libelle, main, tailles, choisie) %}
+    <div class="taille-ligne" data-taille-ongles-target="ligne" data-doigt="{{ doigt }}" data-nom="{{ libelle }}">
+        <div class="taille-ligne__choix">
+            <label class="taille-ligne__libelle" for="taille-{{ doigt }}">
+                {{ libelle }}<span data-libelle-main> · main {{ main }}</span>
+            </label>
+            <div class="taille-ligne__commandes">
+                <button type="button" class="bouton-rond" data-js data-action="taille-ongles#pas" data-taille-ongles-sens-param="-1"
+                        aria-label="{{ libelle }} : taille plus large">+</button>
+                <select id="taille-{{ doigt }}" name="tailles[{{ doigt }}]"{% if main == 'gauche' %} required{% endif %} data-action="taille-ongles#changer">
+                    <option value="">Taille…</option>
+                    {% for numero, largeur in tailles %}
+                        <option value="{{ numero }}"{% if choisie is not null and choisie == numero %} selected{% endif %}>
+                            Taille {{ numero }} · {{ largeur|number_format(1, ',') }} mm
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="button" class="bouton-rond" data-js data-action="taille-ongles#pas" data-taille-ongles-sens-param="1"
+                        aria-label="{{ libelle }} : taille plus étroite">−</button>
+            </div>
+            <div class="taille-ligne__mesure" data-champ-mesure hidden>
+                <label for="mesure-{{ doigt }}">Largeur mesurée (mm)</label>
+                <input id="mesure-{{ doigt }}" type="text" inputmode="decimal" autocomplete="off" size="5"
+                       data-taille-ongles-target="mesure" data-action="input->taille-ongles#mesurer">
+            </div>
+        </div>
+        <div class="taille-ligne__dessin" data-js>
+            <div class="taille-ligne__capsule" data-taille-ongles-target="dessin"></div>
+            <p class="taille-ligne__legende" data-legende aria-live="polite"></p>
+        </div>
+    </div>
+{% endmacro %}
