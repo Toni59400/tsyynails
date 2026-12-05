@@ -49,6 +49,18 @@
                         <td>Bloquer puis encaisser l'acompte</td>
                         <td>Exécution du contrat ; traitées uniquement par Stripe</td>
                     </tr>
+                    {% if boutique_ouverte() %}
+                        <tr>
+                            <td>Commande de press-on : prénom, nom, email, téléphone, adresse de livraison ou point relais choisi, tailles d'ongles et création</td>
+                            <td>Fabriquer, expédier et suivre votre commande ; vous envoyer la confirmation et le lien de suivi</td>
+                            <td>Exécution du contrat</td>
+                        </tr>
+                        <tr>
+                            <td>Demande de devis press-on : prénom, nom, email, téléphone (facultatif), description et photos d'inspiration (métadonnées et position GPS retirées à l'envoi)</td>
+                            <td>Étudier votre demande, vous répondre (faisabilité et prix) et fabriquer la création si vous la commandez ; les photos ne sont jamais publiées</td>
+                            <td>Mesures précontractuelles prises à votre demande</td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>
@@ -74,14 +86,21 @@
             <li>Compte dont l'adresse email n'a jamais été confirmée : supprimé après 30 jours.</li>
             <li>Points de fidélité : jusqu'à leur expiration (voir les conditions de réservation).</li>
             <li>Réponses au questionnaire de satisfaction : 3 ans.</li>
-            <li>Pièces comptables (réservations payées) : 10 ans, obligation légale, sans votre identité après anonymisation.</li>
+            {% if boutique_ouverte() %}
+                <li>Commandes de press-on : 3 ans après la livraison, puis anonymisation (identité, coordonnées et adresse effacées) ; commande non payée : 30 jours.</li>
+                <li>Demandes de devis press-on : supprimées avec leurs photos 6 mois après l'envoi si elles ne sont pas commandées ; sinon, anonymisées et photos supprimées en même temps que la commande.</li>
+            {% endif %}
+            <li>Pièces comptables (réservations et commandes payées) : 10 ans, obligation légale, sans votre identité après anonymisation.</li>
             <li>Journaux techniques : 1 an au maximum.</li>
         </ul>
 
         <h2>Destinataires et sous-traitants</h2>
         <ul>
             <li>OVH (hébergement du site et des emails), France.</li>
-            <li>Stripe (paiement de l'acompte), Union européenne et États-Unis, sous clauses contractuelles types.</li>
+            <li>Stripe (paiement de l'acompte{{ boutique_ouverte() ? ' et des commandes' }}), Union européenne et États-Unis, sous clauses contractuelles types.</li>
+            {% if boutique_ouverte() %}
+                <li>Sendcloud B.V. (préparation des envois, étiquettes et suivi des colis), Pays-Bas, Union européenne, et le transporteur choisi (Colissimo, Mondial Relay…), qui reçoivent votre nom, votre adresse ou votre point relais, votre email et votre téléphone pour livrer et vous prévenir.</li>
+            {% endif %}
             {% if google_tag_manager %}
                 <li>Google Ireland Ltd (Google Analytics et Google Tag Manager, mesure d'audience, uniquement avec votre accord), Union européenne ; transferts possibles vers les États-Unis, encadrés par le cadre de protection des données UE–États-Unis (Data Privacy Framework) et des clauses contractuelles types.</li>
             {% endif %}

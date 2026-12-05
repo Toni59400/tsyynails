@@ -1,0 +1,14 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ demande.prenom }},</p>
+    <p>Bonne nouvelle : je peux réaliser votre inspiration en press-on !</p>
+    <p style="font-size:18px;">Prix du kit complet : <strong>{{ demande.prixCentimes|euros }}</strong></p>
+    {% if demande.reponse %}
+        <div style="padding:12px 16px;background:#f5ece6;border-radius:12px;">
+            {% for paragraphe in demande.reponse|split("\n")|filter(p => p|trim) %}<p style="margin:0 0 8px;">{{ paragraphe }}</p>{% endfor %}
+        </div>
+    {% endif %}
+    <p>Le kit comprend 10 press-on faits main à vos tailles, des pastilles adhésives, un mini kit de pose et une boîte de rangement. Pour commander, indiquez vos tailles à l'écran puis choisissez la livraison ou le retrait au salon.</p>
+    {{ include('emails/devis/_bouton.html.twig', {lien: url('app_boutique_devis_commander', {jeton: demande.jeton}), libelle: 'Commander : mes tailles'}) }}
+    <p style="font-size:14px;color:#6f625e;">Proposition valable jusqu'au {{ demande.valableJusquAu|date_fr('d MMMM yyyy') }}. Une question ? Répondez simplement à cet email.</p>
+{% endblock %}

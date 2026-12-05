@@ -1,0 +1,6 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Nouvelle demande de devis press-on <strong>{{ demande.reference }}</strong> de {{ demande.nomComplet }}, avec {{ demande.photos|length }} photo{{ demande.photos|length > 1 ? 's' }}.</p>
+    <p style="padding:12px 16px;background:#f5ece6;border-radius:12px;">{{ demande.description }}</p>
+    {{ include('emails/devis/_bouton.html.twig', {lien: url('admin_demande_devis_detail', {entityId: demande.id}), libelle: 'Voir les photos et répondre'}) }}
+{% endblock %}

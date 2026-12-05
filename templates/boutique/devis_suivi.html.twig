@@ -1,0 +1,80 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Votre demande {{ demande.reference }} · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block contenu %}
+    {% set statut = demande.statut.value %}
+    <div class="conteneur page boutique">
+        <h1>
+            {%- if statut == 'nouvelle' -%}Demande bien reçue
+            {%- elseif statut == 'proposee' and commandable -%}Votre création est possible
+            {%- elseif statut == 'refusee' -%}Réponse à votre demande
+            {%- elseif statut == 'commandee' -%}Demande commandée
+            {%- else -%}Proposition expirée{%- endif -%}
+        </h1>
+
+        <div class="tunnel-colonnes">
+            <div>
+                {% if statut == 'nouvelle' %}
+                    <p class="alerte alerte--succes" role="status">
+                        Merci {{ demande.prenom }} ! Je regarde votre inspiration et vous réponds par email à {{ demande.email }}.
+                    </p>
+                    <p>Gardez cette page : vous y retrouverez ma réponse. Le lien figure aussi dans l'email de confirmation.</p>
+                {% elseif statut == 'proposee' and commandable %}
+                    <p class="devis-prix">Prix du kit complet : <strong>{{ demande.prixCentimes|euros }}</strong></p>
+                    {% if demande.reponse %}
+                        <blockquote class="devis-reponse">
+                            {% for paragraphe in demande.reponse|split("\n")|filter(p => p|trim) %}<p>{{ paragraphe }}</p>{% endfor %}
+                        </blockquote>
+                    {% endif %}
+                    <p>
+                        Le kit comprend 10 press-on faits main à vos tailles, des pastilles adhésives, un mini kit de pose et une boîte de rangement.
+                        Livraison en plus, ou retrait au salon.
+                    </p>
+                    <p><a class="bouton" href="{{ path('app_boutique_devis_commander', {jeton: demande.jeton}) }}" rel="nofollow">Commander : mes tailles</a></p>
+                    <p class="page__note">Proposition valable jusqu'au {{ demande.valableJusquAu|date_fr('d MMMM yyyy') }}.</p>
+                {% elseif statut == 'refusee' %}
+                    {% if demande.reponse %}
+                        <blockquote class="devis-reponse">
+                            {% for paragraphe in demande.reponse|split("\n")|filter(p => p|trim) %}<p>{{ paragraphe }}</p>{% endfor %}
+                        </blockquote>
+                    {% else %}
+                        <p>Je ne peux malheureusement pas réaliser cette création en press-on.</p>
+                    {% endif %}
+                    <p><a href="{{ path('app_boutique') }}">Voir la collection</a></p>
+                {% elseif statut == 'commandee' %}
+                    <p>Vous avez commandé cette création. Le suivi de votre commande vous a été envoyé par email.</p>
+                {% else %}
+                    <p>La proposition n'est plus valable. Écrivez-moi pour la renouveler, ou <a href="{{ path('app_boutique_devis') }}">envoyez une nouvelle demande</a>.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2 class="formulaire__titre">Votre inspiration</h2>
+                <div class="devis-photos">
+                    {% for photo in demande.photos %}
+                        <img src="{{ path('app_boutique_devis_photo', {jeton: demande.jeton, numero: loop.index}) }}" alt="Votre photo d'inspiration n° {{ loop.index }}" width="200" height="200" loading="lazy">
+                    {% endfor %}
+                </div>
+                {% if demande.description %}
+                    <p class="page__note">{{ demande.description }}</p>
+                {% endif %}
+                <p class="page__note">Demande {{ demande.reference }} du {{ demande.creeLe|date_fr('d MMMM yyyy') }}.</p>
+            </div>
+        </div>
+
+        <div class="boutique__navigation">
+            {{ include('boutique/_retour.html.twig', {url: path('app_boutique'), libelle: 'Retour aux press-on'}) }}
+        </div>
+    </div>
+{% endblock %}

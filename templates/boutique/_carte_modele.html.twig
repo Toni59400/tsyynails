@@ -1,0 +1,10 @@
+{# Carte d'un modèle de la collection ; variables : modele, premier_ecran (image chargée tout de suite). #}
+<article class="carte-modele">
+    <a class="carte-modele__lien" href="{{ path('app_boutique_modele', {slug: modele.slug}) }}">
+        <img class="carte-modele__photo" src="{{ asset('uploads/modeles/' ~ modele.photo) }}" alt="{{ modele.textePhoto }}"
+             width="600" height="600"{% if not (premier_ecran ?? false) %} loading="lazy"{% endif %} decoding="async">
+        <h3 class="carte-modele__nom">{{ modele.nom }}</h3>
+    </a>
+    <p class="carte-modele__accroche">{{ modele.accroche }}</p>
+    <p class="carte-modele__prix"><strong>{{ modele.prixCentimes|euros }}</strong> <span class="page__note">le kit de 10</span></p>
+</article>

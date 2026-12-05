@@ -8,8 +8,11 @@ use App\Entity\CarteFidelite;
 use App\Entity\Client;
 use App\Entity\MouvementPoints;
 use App\Entity\RetourCliente;
+use App\Enum\StatutCommande;
 use App\Enum\StatutReservation;
+use App\Repository\CommandeRepository;
 use App\Repository\ReservationRepository;
+use App\Service\Boutique\DemandesDevis;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -25,6 +28,8 @@ final class SuppressionCliente
 {
     public function __construct(
         private readonly ReservationRepository $reservations,
+        private readonly CommandeRepository $commandes,
+        private readonly DemandesDevis $demandesDevis,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
@@ -45,10 +50,23 @@ final class SuppressionCliente
                 throw new \LogicException('Cette cliente a un rendez-vous à venir : annulez-le d\'abord (elle sera prévenue).');
             }
         }
+        $commandes = $this->commandes->findPourClient($client);
+        foreach ($commandes as $commande) {
+            if (\in_array($commande->getStatut(), [StatutCommande::PAYEE, StatutCommande::EXPEDIEE, StatutCommande::PRETE], true)) {
+                throw new \LogicException('Cette cliente a une commande de press-on en cours : terminez-la ou annulez-la d\'abord.');
+            }
+        }
         $user = $client->getUser();
         if (null !== $user && $user->isAdmin()) {
             throw new \LogicException('Cette fiche est liée à un compte administrateur.');
         }
+
+        // Commandes de press-on : gardées pour la comptabilité, sans identité.
+        foreach ($commandes as $commande) {
+            $commande->anonymiser($maintenant);
+        }
+        // Demandes de devis : photos supprimées ; la demande aussi, sauf si elle a été commandée.
+        $this->demandesDevis->effacerPourClient($client);
 
         // Cartes fidélité : détachées et désactivées (le jeton du QR code ne doit plus rien désigner).
         foreach ($this->entityManager->getRepository(CarteFidelite::class)->findBy(['client' => $client]) as $carte) {

@@ -1,0 +1,33 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Mes commandes · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page">
+        <h1>Mes commandes</h1>
+        {{ include('compte/_navigation.html.twig') }}
+
+        {% if client is null %}
+            {{ include('compte/_fiche_en_attente.html.twig') }}
+        {% elseif commandes is empty %}
+            <p>Aucune commande de press-on pour l'instant.</p>
+            {% if boutique_ouverte() %}<p><a class="bouton" href="{{ path('app_boutique') }}">Créer mes press-on</a></p>{% endif %}
+        {% else %}
+            <ul class="liste-rendez-vous">
+                {% for commande in commandes %}
+                    <li class="rendez-vous">
+                        <span class="rendez-vous__date">{{ commande.creeLe|date_fr('EEEE d MMMM yyyy')|capitalize }}</span>
+                        <span class="rendez-vous__prestation">Press-on {{ commande.reference }} · {{ commande.totalCentimes|euros }}</span>
+                        <span class="rendez-vous__statut">{{ commande.statut.libelle }}</span>
+                        <a class="rendez-vous__lien" href="{{ path('app_boutique_suivi', {jeton: commande.jetonSuivi}) }}">Suivi<span class="visuellement-cache"> de la commande {{ commande.reference }}</span></a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}

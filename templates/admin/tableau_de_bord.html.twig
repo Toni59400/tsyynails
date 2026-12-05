@@ -29,6 +29,18 @@
                 <span class="tdb-tuile__detail">dont {{ tdb.en_attente_urgentes }} bientôt expirée{{ tdb.en_attente_urgentes > 1 ? 's' }}</span>
             {% endif %}
         </a>
+        {% if commandes_a_preparer > 0 %}
+            <a class="tdb-tuile tdb-tuile--alerte" href="{{ path('admin_commande_index', {filters: {statut: {comparison: '=', value: 'payee'}}}) }}">
+                <span class="tdb-tuile__libelle">Press-on à préparer</span>
+                <span class="tdb-tuile__valeur">{{ commandes_a_preparer }}</span>
+            </a>
+        {% endif %}
+        {% if devis_a_etudier > 0 %}
+            <a class="tdb-tuile tdb-tuile--alerte" href="{{ path('admin_demande_devis_index', {filters: {statut: {comparison: '=', value: 'nouvelle'}}}) }}">
+                <span class="tdb-tuile__libelle">Devis press-on à étudier</span>
+                <span class="tdb-tuile__valeur">{{ devis_a_etudier }}</span>
+            </a>
+        {% endif %}
     </div>
 
     <div class="tdb-colonnes">

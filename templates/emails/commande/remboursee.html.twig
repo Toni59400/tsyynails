@@ -1,0 +1,7 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ commande.prenom }},</p>
+    <p>Votre commande {{ commande.reference }} est <strong>annulée</strong> et vous est remboursée : {{ commande.totalCentimes|euros }}.
+        Le remboursement apparaît sur votre compte sous quelques jours, selon votre banque.</p>
+    <p>Pour toute question, répondez simplement à cet email.</p>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ demande.prenom }},</p>
+    {% if demande.reponse %}
+        {% for paragraphe in demande.reponse|split("\n")|filter(p => p|trim) %}<p>{{ paragraphe }}</p>{% endfor %}
+    {% else %}
+        <p>Merci pour votre demande {{ demande.reference }}. Je ne peux malheureusement pas réaliser cette création en press-on.</p>
+    {% endif %}
+    <p>Vous trouverez peut-être votre bonheur dans la collection :</p>
+    {{ include('emails/devis/_bouton.html.twig', {lien: url('app_boutique'), libelle: 'Voir les press-on'}) }}
+{% endblock %}

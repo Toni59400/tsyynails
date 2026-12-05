@@ -5,7 +5,7 @@
     <meta name="description" content="{% block description %}{{ salon.nom }}, {{ salon.activite|lower }} à {{ salon.ville }} : pose gel, semi-permanent, nail art. Réservez votre rendez-vous en ligne.{% endblock %}">
     <link rel="canonical" href="{{ url_canonique }}">
     {# Aperçu lors d'un partage (Instagram, WhatsApp, Facebook, messageries) #}
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:locale" content="fr_FR">
     <meta property="og:site_name" content="{{ salon.nom }}">
     <meta property="og:title" content="{{ block('title')|striptags|trim }}">
@@ -40,17 +40,21 @@
             </div>
             <nav class="navigation" aria-label="Navigation principale">
                 <ul class="navigation__liste">
-                    {% for route, libelle in {
+                    {% set liens = {
                         app_accueil: 'Accueil',
                         app_prestations: 'Prestations',
                         app_nail_art: 'Nail art',
+                    }|merge(boutique_ouverte() ? {app_boutique: 'Press-on'} : {})|merge({
                         app_galerie: 'Galerie',
                         app_conseils: 'Conseils',
                         app_infos: 'Infos pratiques',
-                    } %}
+                    }) %}
+                    {% for route, libelle in liens %}
                         <li>
                             <a class="navigation__lien" href="{{ path(route) }}"
-                               {% if app.current_route == route or (route == 'app_conseils' and app.current_route == 'app_conseil') %}aria-current="page"{% endif %}>{{ libelle }}</a>
+                               {% if app.current_route == route
+                                   or (route == 'app_conseils' and app.current_route == 'app_conseil')
+                                   or (route == 'app_boutique' and (app.current_route ?? '') starts with 'app_boutique') %}aria-current="page"{% endif %}>{{ libelle }}</a>
                         </li>
                     {% endfor %}
                 </ul>
@@ -88,6 +92,7 @@
                     <li><a href="{{ path('app_conseils') }}">Conseils ongles</a></li>
                     <li><a href="{{ path('app_inscription') }}">Programme de fidélité</a></li>
                     <li><a href="{{ path('app_conditions') }}">Conditions de réservation</a></li>
+                    {% if boutique_ouverte() %}<li><a href="{{ path('app_conditions_vente') }}">Conditions de vente</a></li>{% endif %}
                     <li><a href="{{ path('app_confidentialite') }}">Confidentialité</a></li>
                     <li><a href="{{ path('app_mentions_legales') }}">Mentions légales</a></li>
                     {% if google_tag_manager %}

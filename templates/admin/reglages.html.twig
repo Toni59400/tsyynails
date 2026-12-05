@@ -36,6 +36,12 @@
         <a class="btn btn-secondary" href="{{ path('admin_reglages_stripe') }}"><i class="fa fa-credit-card" aria-hidden="true"></i> Vérifier Stripe</a>
     </div>
 
+    <div class="tdb-carte reglages mt-4">
+        <h2 class="h5">Expédition des press-on (Sendcloud)</h2>
+        <p class="tdb-aide">Mode actuel, options de transport à choisir pour le point relais et le domicile, adresse du webhook de suivi.</p>
+        <a class="btn btn-secondary" href="{{ path('admin_reglages_sendcloud') }}"><i class="fa fa-truck" aria-hidden="true"></i> Vérifier Sendcloud</a>
+    </div>
+
     {% if indexnow_actif %}
         <form method="post" action="{{ path('admin_reglages_indexnow') }}" class="tdb-carte reglages mt-4">
             <h2 class="h5">Référencement</h2>

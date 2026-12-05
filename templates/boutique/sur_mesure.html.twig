@@ -1,0 +1,89 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Press-on sur mesure à créer en ligne · {{ salon.nom }}{% endblock %}
+{% block description %}Créez vos press-on ongle par ongle : forme, longueur, couleur, nail art. Kit complet dès {{ pack.prixCentimes|euros }}, tailles prises à l'écran, fait main à {{ salon.ville }}.{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not ouverte %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+
+{% block og_type %}product{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_sur_mesure(image_partage()) }}</script>
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page boutique">
+        {{ include('site/_fil_ariane.html.twig', {etapes: {'Accueil': path('app_accueil'), 'Press-on': path('app_boutique'), 'Sur mesure': path('app_boutique_sur_mesure')}}) }}
+        {% if not ouverte %}
+            <p class="alerte alerte--info" role="note">Boutique fermée au public : vous la voyez parce que vous êtes connectée en administratrice.</p>
+        {% endif %}
+
+        <header class="boutique__entete">
+            <p class="boutique__surtitre">Fait main à {{ salon.ville }}</p>
+            <h1>Vos press-on sur mesure, créés ongle par ongle</h1>
+            <p class="boutique__chapo">
+                Choisissez la forme, la longueur, la couleur et le nail art de chacun de vos dix ongles :
+                je les fabrique à la main, à vos tailles exactes.
+            </p>
+            <p class="boutique__prix">À partir de <strong>{{ pack.prixCentimes|euros }}</strong> le kit complet</p>
+            <p><a class="bouton" href="{{ path('app_boutique_commencer') }}" rel="nofollow">Créer mes press-on</a></p>
+        </header>
+
+        <section class="boutique__bloc" aria-labelledby="titre-kit">
+            <h2 id="titre-kit">Dans votre kit</h2>
+            {{ include('boutique/_contenu_kit.html.twig') }}
+            {% if pack.description %}<p>{{ pack.description }}</p>{% endif %}
+            {% if pads.actif or kit_pose.actif %}
+                <p class="page__note">
+                    À ajouter si besoin au récapitulatif :
+                    {% if pads.actif %}{{ pads.nom|lower }} ({{ pads.prixCentimes|euros }}){% endif %}
+                    {%- if pads.actif and kit_pose.actif %}, {% endif %}
+                    {% if kit_pose.actif %}{{ kit_pose.nom|lower }} ({{ kit_pose.prixCentimes|euros }}){% endif %}.
+                </p>
+            {% endif %}
+        </section>
+
+        <section class="boutique__bloc" aria-labelledby="titre-etapes">
+            <h2 id="titre-etapes">Comment ça marche</h2>
+            <ol class="boutique__etapes">
+                <li>
+                    <strong>Vos tailles, à l'écran.</strong>
+                    Posez une carte bancaire contre l'écran pour l'étalonner, puis votre doigt sur le dessin de chaque capsule :
+                    la taille affichée est la taille réelle.
+                </li>
+                <li>
+                    <strong>Votre création.</strong>
+                    Glissez les couleurs, formes, longueurs, nail arts et motifs sur les mains virtuelles, ongle par ongle
+                    ou sur les dix d'un coup.
+                </li>
+                <li>
+                    <strong>Fabrication.</strong>
+                    Je réalise vos press-on à la main sous {{ delai_jours }} jours environ après votre commande.
+                </li>
+                <li>
+                    <strong>Réception.</strong>
+                    {{ include('boutique/_livraisons.html.twig') }}
+                </li>
+            </ol>
+        </section>
+
+        <section class="boutique__bloc" aria-labelledby="titre-bon">
+            <h2 id="titre-bon">Bon à savoir</h2>
+            {{ include('boutique/_bon_a_savoir.html.twig') }}
+        </section>
+
+        <div class="boutique__navigation">
+            {{ include('boutique/_retour.html.twig', {url: path('app_boutique'), libelle: 'Retour aux press-on'}) }}
+            <a class="bouton" href="{{ path('app_boutique_commencer') }}" rel="nofollow">Commencer : mes tailles</a>
+        </div>
+    </div>
+{% endblock %}

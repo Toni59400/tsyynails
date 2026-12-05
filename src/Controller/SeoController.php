@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Repository\InspirationRepository;
+use App\Repository\ModelePressOnRepository;
 use App\Repository\PhotoRepository;
 use App\Repository\PrestationRepository;
 use App\Repository\QuestionFrequenteRepository;
@@ -41,7 +42,7 @@ final class SeoController extends AbstractController
     }
 
     #[Route('/sitemap.xml', name: 'app_sitemap', methods: ['GET'], format: 'xml')]
-    public function sitemap(PrestationRepository $prestations, InspirationRepository $inspirations, PhotoRepository $photos): Response
+    public function sitemap(PrestationRepository $prestations, InspirationRepository $inspirations, PhotoRepository $photos, ModelePressOnRepository $modeles): Response
     {
         return $this->texte($this->renderView('seo/sitemap.xml.twig', [
             'pages' => self::PAGES,
@@ -49,6 +50,7 @@ final class SeoController extends AbstractController
             'photos_par_prestation' => $photos->findPublieesParPrestation(),
             'inspirations' => $inspirations->findPublieesAvecPhotos(),
             'photos' => $photos->findPubliees(),
+            'modeles' => $modeles->findPublies(),
         ]), 'application/xml');
     }
 
@@ -62,6 +64,7 @@ final class SeoController extends AbstractController
         RecompenseFideliteRepository $recompenses,
         SupplementRepository $supplements,
         Tarification $tarification,
+        ModelePressOnRepository $modeles,
     ): Response {
         return $this->texte($this->renderView('seo/llms.txt.twig', [
             'prestations' => $prestations->findActives(),
@@ -69,6 +72,7 @@ final class SeoController extends AbstractController
             'questions' => $questions->findPubliees(),
             'paliers' => $recompenses->findActives(),
             'acompte_pourcentage' => $tarification->acomptePourcentage(),
+            'modeles' => $modeles->findPublies(),
         ]), 'text/plain');
     }
 

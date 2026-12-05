@@ -1,0 +1,200 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Récapitulatif · Press-on · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% macro champ(champ, attributs = {}) %}
+    <div class="champ{{ champ.vars.valid ? '' : ' champ--erreur' }}">
+        {{ form_label(champ) }}
+        {{ form_widget(champ, {attr: champ.vars.attr|merge(attributs)}) }}
+        {{ form_help(champ) }}
+        {{ form_errors(champ) }}
+    </div>
+{% endmacro %}
+
+{% block contenu %}
+    {% set pads = formulaire.padsSupplementaires.vars.value|default(0) %}
+    {% set kits = formulaire.kitsSupplementaires.vars.value|default(0) %}
+    <div class="conteneur page boutique">
+        {{ include('boutique/_retour.html.twig', retour) }}
+        {{ include('boutique/_etapes.html.twig', {etape: 3, creation: produit is null}) }}
+        <h1>Votre commande</h1>
+
+        {{ form_start(formulaire, {attr: {
+            class: 'tunnel-colonnes recap-boutique',
+            novalidate: 'novalidate',
+            'data-controller': 'recap-commande',
+            'data-recap-commande-base-value': prix.articles_hors_complements,
+            'data-recap-commande-pads-value': prix.pads,
+            'data-recap-commande-kits-value': prix.kits,
+            'data-recap-commande-livraisons-value': prix.livraison|json_encode(constant('JSON_FORCE_OBJECT')),
+            'data-recap-commande-franco-value': prix.franco,
+        }}) }}
+            <div class="recap-boutique__kit">
+                {% if produit %}
+                    {{ include('boutique/_produit.html.twig') }}
+                    <p><a href="{{ path('app_boutique_tailles') }}">Modifier mes tailles</a></p>
+                    <details class="recap-boutique__details">
+                        <summary>Vos tailles</summary>
+                        {{ include('boutique/_tailles_kit.html.twig', {doigts: kit.doigts, noms_doigts: noms_doigts}) }}
+                    </details>
+                {% else %}
+                    <div class="apercu-mains" data-controller="apercu-press-on"
+                         data-apercu-press-on-configuration-value="{{ kit.configuration|json_encode }}"
+                         data-apercu-press-on-peaux-value="{{ teintes_peau()|json_encode }}"
+                         role="img" aria-label="Aperçu de vos press-on sur les deux mains"></div>
+                    <p><a href="{{ path('app_boutique_creation') }}">Modifier ma création</a> · <a href="{{ path('app_boutique_tailles') }}">mes tailles</a></p>
+
+                    <details class="recap-boutique__details">
+                        <summary>Détail ongle par ongle</summary>
+                        {{ include('boutique/_ongles.html.twig', {doigts: kit.doigts, noms_doigts: noms_doigts}) }}
+                    </details>
+                {% endif %}
+
+                <section aria-labelledby="titre-complements">
+                    <h2 id="titre-complements" class="formulaire__titre">Dans le pack</h2>
+                    <p class="page__note">10 press-on, pastilles adhésives, mini kit de pose et boîte de rangement.</p>
+                    <div{% if formulaire.padsSupplementaires.vars.attr.max == 0 %} hidden{% endif %}>
+                        {{ _self.champ(formulaire.padsSupplementaires, {'data-recap-commande-target': 'pads'}) }}
+                    </div>
+                    <div{% if formulaire.kitsSupplementaires.vars.attr.max == 0 %} hidden{% endif %}>
+                        {{ _self.champ(formulaire.kitsSupplementaires, {'data-recap-commande-target': 'kits'}) }}
+                    </div>
+                </section>
+
+                <dl class="recap">
+                    {% for ligne in lignes_kit %}
+                        <div><dt>{{ ligne.libelle }}</dt><dd>{{ ligne.montant|euros }}</dd></div>
+                    {% endfor %}
+                    <div data-recap-commande-target="lignePads"{% if pads == 0 %} hidden{% endif %}>
+                        <dt>Pads en plus</dt><dd data-recap-commande-target="montantPads">{{ pads }} × {{ prix.pads|euros }}</dd>
+                    </div>
+                    <div data-recap-commande-target="ligneKits"{% if kits == 0 %} hidden{% endif %}>
+                        <dt>Kits de pose en plus</dt><dd data-recap-commande-target="montantKits">{{ kits }} × {{ prix.kits|euros }}</dd>
+                    </div>
+                    <div>
+                        <dt data-recap-commande-target="libelleLivraison">Livraison</dt>
+                        <dd data-recap-commande-target="livraison">{{ devis.livraisonOfferte ? 'offerte' : (devis.fraisPortCentimes == 0 ? 'gratuit' : devis.fraisPortCentimes|euros) }}</dd>
+                    </div>
+                    <div class="recap__total"><dt>Total</dt><dd data-recap-commande-target="total">{{ devis.totalCentimes|euros }}</dd></div>
+                </dl>
+                {% if prix.franco > 0 %}
+                    <p class="page__note">Livraison offerte dès {{ prix.franco|euros }} d'achat.</p>
+                {% endif %}
+                <p class="page__note">Fabrication à la main : votre kit part (ou est prêt au salon) environ {{ delai_jours }} jours après la commande.</p>
+            </div>
+
+            <div class="formulaire">
+                {% if not formulaire.vars.valid %}
+                    <div class="alerte alerte--erreur" role="alert">Vérifiez les champs signalés ci-dessous.</div>
+                {% endif %}
+                {% if formulaire.vars.errors|length > 0 %}
+                    <div class="alerte alerte--erreur" role="alert">
+                        <ul>{% for erreur in formulaire.vars.errors %}<li>{{ erreur.message }}</li>{% endfor %}</ul>
+                    </div>
+                {% endif %}
+
+                <fieldset class="champ choix-livraison{{ formulaire.modeLivraison.vars.valid ? '' : ' champ--erreur' }}">
+                    <legend class="formulaire__titre">Réception</legend>
+                    {% for choix in formulaire.modeLivraison %}
+                        <div class="choix-livraison__option">
+                            {{ form_widget(choix) }}
+                            {{ form_label(choix) }}
+                        </div>
+                    {% else %}
+                        <p class="alerte alerte--erreur">Aucun mode de livraison n'est proposé pour le moment : contactez-moi.</p>
+                    {% endfor %}
+                    {{ form_errors(formulaire.modeLivraison) }}
+                </fieldset>
+
+                <div class="bloc-livraison" data-recap-commande-target="bloc" data-mode="point_relais"
+                     data-controller="points-relais" data-points-relais-url-value="{{ path('app_boutique_points_relais') }}">
+                    <p class="formulaire__note">Trouvez un point relais près de chez vous :</p>
+                    <div class="recherche-relais">
+                        <div class="champ">
+                            <label for="relais-code-postal">Code postal</label>
+                            <input id="relais-code-postal" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code"
+                                   data-points-relais-target="codePostal" data-action="keydown->points-relais#entree">
+                        </div>
+                        <div class="champ">
+                            <label for="relais-ville">Ville (facultatif)</label>
+                            <input id="relais-ville" type="text" autocomplete="address-level2"
+                                   data-points-relais-target="ville" data-action="keydown->points-relais#entree">
+                        </div>
+                        <button type="button" class="bouton bouton--secondaire" data-points-relais-target="bouton" data-action="points-relais#rechercher">Rechercher</button>
+                    </div>
+                    <p class="champ__aide" data-points-relais-target="message" aria-live="polite"></p>
+                    <ul class="liste-relais" data-points-relais-target="liste"></ul>
+                    {{ form_widget(formulaire.pointRelaisId) }}
+                    {{ form_errors(formulaire.pointRelaisId) }}
+                </div>
+
+                <div class="bloc-livraison" data-recap-commande-target="bloc" data-mode="domicile">
+                    {{ _self.champ(formulaire.adresseLigne1) }}
+                    {{ _self.champ(formulaire.adresseLigne2) }}
+                    <div class="champ-duo">
+                        {{ _self.champ(formulaire.codePostal) }}
+                        {{ _self.champ(formulaire.ville) }}
+                    </div>
+                    <p class="champ__aide">Livraison en France métropolitaine.</p>
+                </div>
+
+                <div class="bloc-livraison" data-recap-commande-target="bloc" data-mode="retrait_salon">
+                    <p class="alerte alerte--info">
+                        Je vous préviens par email dès que votre kit est prêt. Retrait au salon pendant les horaires d'ouverture :
+                        {{ salon.adresse }}, {{ salon.code_postal }} {{ salon.ville }}.
+                    </p>
+                </div>
+
+                {% if cliente %}
+                    <h2 class="formulaire__titre">Bonjour {{ cliente.prenom ?: app.user.email }}</h2>
+                    <p class="fidelite-tunnel__solde">Cette commande vous rapportera environ <strong>{{ points_pour(devis.sousTotalCentimes) }} points</strong> de fidélité.</p>
+                {% else %}
+                    <h2 class="formulaire__titre">Vos coordonnées</h2>
+                    {% if not app.user %}
+                        <p class="alerte alerte--info">
+                            Avec un compte, cette commande vous rapporte <strong>{{ points_pour(devis.sousTotalCentimes) }} points de fidélité</strong>.
+                            <a href="{{ path('app_login', {cible: cible_connexion}) }}">Déjà un compte ? Connectez-vous</a>
+                        </p>
+                    {% endif %}
+                {% endif %}
+
+                {% for champ in [formulaire.prenom, formulaire.nom, formulaire.telephone, formulaire.email] %}
+                    {{ _self.champ(champ) }}
+                {% endfor %}
+                {{ _self.champ(formulaire.noteCliente) }}
+
+                <div class="champ champ--case{{ formulaire.accepteSurMesure.vars.valid ? '' : ' champ--erreur' }}">
+                    {{ form_widget(formulaire.accepteSurMesure) }}
+                    {{ form_label(formulaire.accepteSurMesure) }}
+                    {{ form_errors(formulaire.accepteSurMesure) }}
+                </div>
+                <div class="champ champ--case{{ formulaire.accepteConditions.vars.valid ? '' : ' champ--erreur' }}">
+                    {{ form_widget(formulaire.accepteConditions) }}
+                    {{ form_label(formulaire.accepteConditions) }}
+                    {{ form_errors(formulaire.accepteConditions) }}
+                    <p class="champ__aide"><a href="{{ path('app_conditions_vente') }}" target="_blank" rel="noopener">Lire les conditions de vente</a> (nouvel onglet)</p>
+                </div>
+
+                <p class="formulaire__note">
+                    Vos coordonnées servent uniquement à préparer et livrer votre commande ; elles sont transmises au transporteur pour la livraison.
+                    <a href="{{ path('app_confidentialite') }}">Politique de confidentialité</a>.
+                </p>
+
+                <div class="boutique__navigation">
+                    {{ include('boutique/_retour.html.twig', retour) }}
+                    <button type="submit" class="bouton">Continuer vers le paiement</button>
+                </div>
+            </div>
+        {{ form_end(formulaire) }}
+    </div>
+{% endblock %}

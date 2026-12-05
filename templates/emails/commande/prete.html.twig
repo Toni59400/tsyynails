@@ -1,0 +1,8 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ commande.prenom }},</p>
+    <p>Vos press-on sont <strong>prêts</strong> ! Vous pouvez venir les chercher au salon pendant les horaires d'ouverture :</p>
+    <p><strong>{{ salon.adresse }}, {{ salon.code_postal }} {{ salon.ville }}</strong></p>
+    <p>Commande {{ commande.reference }}. Un empêchement ? Répondez à cet email ou appelez-moi au {{ salon.telephone|telephone }}.</p>
+    {{ include('emails/commande/_lien_suivi.html.twig') }}
+{% endblock %}

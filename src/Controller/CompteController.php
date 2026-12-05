@@ -6,11 +6,14 @@ namespace App\Controller;
 
 use App\Entity\Client;
 use App\Entity\User;
+use App\Enum\StatutCommande;
 use App\Enum\StatutReservation;
 use App\Form\CoordonneesCompteType;
 use App\Repository\ClientRepository;
+use App\Repository\CommandeRepository;
 use App\Repository\MouvementPointsRepository;
 use App\Repository\ReservationRepository;
+use App\Service\Boutique\DemandesDevis;
 use App\Service\Compte\ComptesClientes;
 use App\Service\Compte\CoordonneesCompte;
 use App\Service\Fidelite\Parrainage;
@@ -43,6 +46,8 @@ final class CompteController extends AbstractController
         private readonly ReservationRepository $reservations,
         private readonly MouvementPointsRepository $mouvements,
         private readonly ClientRepository $clientes,
+        private readonly CommandeRepository $commandes,
+        private readonly DemandesDevis $demandesDevis,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
@@ -72,6 +77,17 @@ final class CompteController extends AbstractController
         return $this->render('compte/rendez_vous.html.twig', [
             'client' => $client,
             'reservations' => null === $client ? [] : $this->reservations->findPourClient($client, 100),
+        ]);
+    }
+
+    #[Route('/commandes', name: 'app_compte_commandes', methods: ['GET'])]
+    public function commandes(): Response
+    {
+        $client = $this->fiche();
+
+        return $this->render('compte/commandes.html.twig', [
+            'client' => $client,
+            'commandes' => null === $client ? [] : $this->commandes->findPayeesPour($client),
         ]);
     }
 
@@ -161,6 +177,23 @@ final class CompteController extends AbstractController
                 'duo_deuxieme_prestation' => $r->getPrestationDuoNom(),
                 'montant_du_euros' => $r->getMontantDuCentimes() / 100,
             ], $this->reservations->findPourClient($client, 1000));
+            $donnees['commandes'] = array_map(static fn ($c): array => [
+                'reference' => $c->getReference(),
+                'date' => $c->getCreeLe()->format(\DATE_ATOM),
+                'statut' => $c->getStatut()->libelle(),
+                'prenom' => $c->getPrenom(),
+                'nom' => $c->getNom(),
+                'email' => $c->getEmail(),
+                'telephone' => $c->getTelephone(),
+                'livraison' => $c->getModeLivraison()->libelle(),
+                'adresse_livraison' => $c->getAdresseLivraison(),
+                'articles' => $c->getLignes(),
+                'total_euros' => $c->getTotalCentimes() / 100,
+                'creation' => $c->getConfiguration(),
+                'message' => $c->getNoteCliente(),
+                'suivi' => $c->getNumeroSuivi(),
+            ], $this->commandes->findPourClient($client));
+            $donnees['demandes_de_devis'] = $this->demandesDevis->exporter($client);
             $donnees['points'] = [
                 'solde' => $this->fidelite->solde($client),
                 'mouvements' => array_map(static fn ($m): array => [
@@ -199,13 +232,17 @@ final class CompteController extends AbstractController
 
         $client = $this->fiche();
         if (null !== $client) {
-            foreach ($this->reservations->findPourClient($client, 1000) as $reservation) {
-                if ($reservation->getFin() > $this->clock->now() && \in_array($reservation->getStatut(), StatutReservation::bloquantLeCreneau(), true)) {
-                    $this->addFlash('erreur', 'Vous avez un rendez-vous à venir : contactez le salon pour l\'annuler avant de supprimer votre compte.');
+            $refus = $this->motifRefusSuppression($client);
+            if (null !== $refus) {
+                $this->addFlash('erreur', $refus);
 
-                    return $this->redirectToRoute('app_compte_donnees');
-                }
+                return $this->redirectToRoute('app_compte_donnees');
             }
+            // Commandes terminées : gardées pour la comptabilité, sans identité.
+            foreach ($this->commandes->findPourClient($client) as $commande) {
+                $commande->anonymiser($this->clock->now());
+            }
+            $this->demandesDevis->effacerPourClient($client);
             $client->anonymiser($this->clock->now());
         }
 
@@ -217,6 +254,23 @@ final class CompteController extends AbstractController
         $this->addFlash('succes', 'Votre compte est supprimé et vos données personnelles effacées.');
 
         return $this->redirectToRoute('app_accueil');
+    }
+
+    /** Rendez-vous à venir ou commande en cours : la fiche est encore nécessaire. */
+    private function motifRefusSuppression(Client $client): ?string
+    {
+        foreach ($this->reservations->findPourClient($client, 1000) as $reservation) {
+            if ($reservation->getFin() > $this->clock->now() && \in_array($reservation->getStatut(), StatutReservation::bloquantLeCreneau(), true)) {
+                return 'Vous avez un rendez-vous à venir : contactez le salon pour l\'annuler avant de supprimer votre compte.';
+            }
+        }
+        foreach ($this->commandes->findPourClient($client) as $commande) {
+            if (\in_array($commande->getStatut(), [StatutCommande::PAYEE, StatutCommande::EXPEDIEE, StatutCommande::PRETE], true)) {
+                return 'Une commande de press-on est en cours : vous pourrez supprimer votre compte une fois votre kit reçu.';
+            }
+        }
+
+        return null;
     }
 
     private function utilisateur(): User

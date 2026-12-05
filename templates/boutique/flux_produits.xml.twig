@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{# Flux Google Merchant Center (RSS 2.0, espace de noms g:) : fiches produits gratuites et annonces Shopping. #}
+{% set livraisons = livraisons_press_on() %}
+{% set fabrication = delai_fabrication_press_on() %}
+{% macro livraison(livraisons, fabrication) %}
+{% for l in livraisons %}{% if l.mode.estExpedie %}
+            <g:shipping>
+                <g:country>FR</g:country>
+                <g:service>{{ l.mode.libelle }}</g:service>
+                <g:price>{{ (l.prix / 100)|number_format(2, '.', '') }} EUR</g:price>
+                <g:min_handling_time>{{ fabrication[0] }}</g:min_handling_time>
+                <g:max_handling_time>{{ fabrication[1] }}</g:max_handling_time>
+                <g:min_transit_time>{{ l.transit[0] }}</g:min_transit_time>
+                <g:max_transit_time>{{ l.transit[1] }}</g:max_transit_time>
+            </g:shipping>
+{% endif %}{% endfor %}
+{% endmacro %}
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+    <channel>
+        <title>Press-on {{ salon.nom }}</title>
+        <link>{{ url('app_boutique') }}</link>
+        <description>Press-on faits main à vos tailles par {{ salon.nom }}, {{ salon.ville }}</description>
+{% for modele in modeles %}
+        <item>
+            <g:id>{{ modele.sku }}</g:id>
+            <g:title>Press-on {{ modele.nom }} – kit de 10 faits main</g:title>
+            <g:description>{{ modele.description ?? modele.accroche }} Kit de 10 press-on fabriqués à la main à vos tailles, avec pastilles adhésives, mini kit de pose et boîte de rangement.</g:description>
+            <g:link>{{ url('app_boutique_modele', {slug: modele.slug}) }}</g:link>
+{% for photo in modele.photos %}
+            <g:{{ loop.first ? 'image_link' : 'additional_image_link' }}>{{ absolute_url(asset('uploads/modeles/' ~ photo)) }}</g:{{ loop.first ? 'image_link' : 'additional_image_link' }}>
+{% endfor %}
+            <g:availability>in_stock</g:availability>
+            <g:price>{{ (modele.prixCentimes / 100)|number_format(2, '.', '') }} EUR</g:price>
+            <g:condition>new</g:condition>
+            <g:brand>{{ salon.nom }}</g:brand>
+            <g:identifier_exists>no</g:identifier_exists>
+            <g:product_type>Press-on &gt; Collection</g:product_type>
+{% if modele.couleurs %}            <g:color>{{ modele.couleurs|replace({', ': '/'})|slice(0, 100) }}</g:color>
+{% endif %}
+            <g:gender>female</g:gender>
+            <g:age_group>adult</g:age_group>
+            <g:is_bundle>yes</g:is_bundle>
+{{ _self.livraison(livraisons, fabrication) }}
+        </item>
+{% endfor %}
+{% if createur %}
+        <item>
+            <g:id>PO-SUR-MESURE</g:id>
+            <g:title>Press-on sur mesure à créer en ligne – kit de 10 faits main</g:title>
+            <g:description>Choisissez la forme, la longueur, la couleur et le nail art de chacun de vos dix ongles sur des mains virtuelles. Fabriqués à la main à vos tailles, avec pastilles adhésives, mini kit de pose et boîte de rangement.</g:description>
+            <g:link>{{ url('app_boutique_sur_mesure') }}</g:link>
+            <g:image_link>{{ image_partage() }}</g:image_link>
+            <g:availability>in_stock</g:availability>
+            <g:price>{{ (pack.prixCentimes / 100)|number_format(2, '.', '') }} EUR</g:price>
+            <g:condition>new</g:condition>
+            <g:brand>{{ salon.nom }}</g:brand>
+            <g:identifier_exists>no</g:identifier_exists>
+            <g:product_type>Press-on &gt; Sur mesure</g:product_type>
+            <g:gender>female</g:gender>
+            <g:age_group>adult</g:age_group>
+            <g:is_bundle>yes</g:is_bundle>
+{{ _self.livraison(livraisons, fabrication) }}
+        </item>
+{% endif %}
+    </channel>
+</rss>

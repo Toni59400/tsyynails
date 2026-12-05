@@ -31,6 +31,10 @@ parameters:
         statut_juridique: 'Entrepreneur individuel (EI)'
         siren: '132 172 198'
         siret: '132 172 198 00013'
+        # Médiateur de la consommation (obligatoire pour vendre en ligne aux particuliers, art. L612-1 du Code de la consommation) :
+        # nom et site de l'organisme choisi, affichés dans les conditions de vente. À compléter avant d'ouvrir la boutique.
+        mediateur: ''
+        mediateur_site: ''
         # Référencement local. Coordonnées : Base Adresse Nationale (api-adresse.data.gouv.fr).
         latitude: '50.269614'
         longitude: '2.788523'
@@ -57,6 +61,11 @@ services:
     # Stripe, ou simulation en développement sans clés (voir FabriquePaiementGateway)
     App\Service\Paiement\PaiementGateway:
         factory: ['@App\Service\Paiement\FabriquePaiementGateway', 'creer']
+        lazy: true
+
+    # Sendcloud, ou simulation en développement sans clés (voir FabriqueExpedition)
+    App\Service\Boutique\Expedition\Expedition:
+        factory: ['@App\Service\Boutique\Expedition\FabriqueExpedition', 'creer']
         lazy: true
 
 when@test:

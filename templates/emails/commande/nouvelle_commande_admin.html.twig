@@ -1,0 +1,13 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Nouvelle commande de press-on payée.</p>
+    {{ include('emails/commande/_recap.html.twig') }}
+    <p>Cliente : <strong>{{ commande.nomComplet }}</strong></p>
+    {% if commande.padsSupplementaires > 0 or commande.kitsSupplementaires > 0 %}
+        <p>Compléments : {{ commande.padsSupplementaires }} pads, {{ commande.kitsSupplementaires }} kits de pose en plus.</p>
+    {% endif %}
+    <p style="margin:20px 0;">
+        <a href="{{ url('admin_commande_detail', {entityId: commande.id}) }}"
+           style="display:inline-block;padding:12px 22px;border-radius:999px;background:#7a4747;color:#ffffff;text-decoration:none;font-weight:bold;">Voir la création et préparer</a>
+    </p>
+{% endblock %}

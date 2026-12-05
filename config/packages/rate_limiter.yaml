@@ -21,6 +21,20 @@ framework:
             policy: sliding_window
             limit: 30
             interval: '1 hour'
+        # Boutique press-on : commandes créées (paiement préparé chez Stripe) et recherches de points relais (API Sendcloud).
+        commande_boutique:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+        points_relais:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+        # Demandes de devis press-on : photos enregistrées et deux emails envoyés à chaque demande.
+        demande_devis:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
 
 when@test:
     framework:
@@ -44,6 +58,21 @@ when@test:
             carte_cadeau:
                 policy: sliding_window
                 limit: 30
+                interval: '1 hour'
+                cache_pool: cache.limiteur_test
+            commande_boutique:
+                policy: sliding_window
+                limit: 10
+                interval: '1 hour'
+                cache_pool: cache.limiteur_test
+            points_relais:
+                policy: sliding_window
+                limit: 30
+                interval: '1 hour'
+                cache_pool: cache.limiteur_test
+            demande_devis:
+                policy: sliding_window
+                limit: 3
                 interval: '1 hour'
                 cache_pool: cache.limiteur_test
         cache:

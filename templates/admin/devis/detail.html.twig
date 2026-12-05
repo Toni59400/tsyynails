@@ -1,0 +1,70 @@
+{% extends '@EasyAdmin/crud/detail.html.twig' %}
+
+{% set demande = entity.instance %}
+
+{% block main %}
+    <section class="tdb-carte commande-admin">
+        <p class="commande-admin__statut">
+            <strong>{{ demande.statut.libelle }}</strong>
+            · reçue le {{ demande.creeLe|date('d/m/Y à H:i') }}
+            {% if demande.prixCentimes %}· {{ demande.prixCentimes|euros }} proposé le {{ demande.reponduLe|date('d/m/Y') }}{% endif %}
+            {% if demande.statut.value == 'proposee' %}· valable jusqu'au {{ demande.valableJusquAu|date('d/m/Y') }}{% endif %}
+        </p>
+
+        {% if demande.statut.value in ['nouvelle', 'proposee', 'expiree'] %}
+            <form method="post" action="{{ path('admin_demande_devis_repondre', {entityId: demande.id}) }}" class="row g-2"
+                  data-confirmation="Envoyer cette réponse à la cliente par email ?">
+                <div class="col-sm-3">
+                    <label class="form-label" for="devis-prix">Prix du kit complet (€)</label>
+                    <input class="form-control" id="devis-prix" name="prix" inputmode="decimal" placeholder="45" value="{{ demande.prixCentimes ? (demande.prixCentimes / 100)|number_format(2, ',', '') }}">
+                    <p class="tdb-aide">10 press-on, pastilles, kit de pose et boîte ; livraison en plus.</p>
+                </div>
+                <div class="col-sm-9">
+                    <label class="form-label" for="devis-message">Message à la cliente (facultatif)</label>
+                    <textarea class="form-control" id="devis-message" name="message" rows="3" maxlength="2000"
+                              placeholder="Précisions : forme, longueur, adaptation du motif, délai…">{{ demande.reponse }}</textarea>
+                </div>
+                <div class="col-12">
+                    <input type="hidden" name="_token" value="{{ csrf_token('devis_repondre_' ~ demande.id) }}">
+                    <button type="submit" name="decision" value="proposer" class="btn btn-primary btn-lg">
+                        <i class="fa fa-paper-plane" aria-hidden="true"></i> {{ demande.statut.value == 'nouvelle' ? 'Proposer ce prix' : 'Renvoyer une proposition' }}
+                    </button>
+                    <button type="submit" name="decision" value="refuser" class="btn btn-outline-danger">
+                        <i class="fa fa-ban" aria-hidden="true"></i> Refuser (le message ci-dessus est envoyé)
+                    </button>
+                </div>
+            </form>
+        {% elseif demande.reponse %}
+            <p class="mt-2"><strong>Votre réponse :</strong> {{ demande.reponse }}</p>
+        {% endif %}
+    </section>
+
+    <div class="commande-admin__colonnes">
+        <section class="tdb-carte">
+            <h2 class="tdb-carte__titre">Inspiration</h2>
+            <div class="devis-admin__photos">
+                {% for photo in demande.photos %}
+                    {% set lien = path('app_boutique_devis_photo', {jeton: demande.jeton, numero: loop.index}) %}
+                    <a href="{{ lien }}" target="_blank" rel="noopener"><img src="{{ lien }}" alt="Photo d'inspiration n° {{ loop.index }}" width="240" height="240"></a>
+                {% else %}
+                    <p>Photos supprimées.</p>
+                {% endfor %}
+            </div>
+            {% if demande.description %}<p class="mt-3 devis-admin__description">{{ demande.description }}</p>{% endif %}
+        </section>
+
+        <section class="tdb-carte">
+            <h2 class="tdb-carte__titre">Cliente</h2>
+            <dl class="commande-admin__infos">
+                <dt>Nom</dt><dd>{{ demande.nomComplet }}{% if demande.client %} · <a href="{{ path('admin_client_detail', {entityId: demande.client.id}) }}">fiche</a>{% endif %}</dd>
+                <dt>Email</dt><dd>{% if demande.email %}<a href="mailto:{{ demande.email }}?subject={{ ('Votre demande ' ~ demande.reference)|url_encode }}">{{ demande.email }}</a>{% else %}—{% endif %}</dd>
+                <dt>Téléphone</dt><dd>{% if demande.telephone %}<a href="tel:{{ demande.telephone }}">{{ demande.telephone|telephone }}</a>{% else %}—{% endif %}</dd>
+                <dt>Page de la demande</dt><dd><a href="{{ path('app_boutique_devis_suivi', {jeton: demande.jeton}) }}" target="_blank" rel="noopener">ce que voit la cliente</a></dd>
+            </dl>
+        </section>
+    </div>
+
+    <section class="tdb-carte">
+        {{ parent() }}
+    </section>
+{% endblock %}

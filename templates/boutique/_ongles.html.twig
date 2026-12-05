@@ -1,0 +1,15 @@
+{# Détail ongle par ongle d'un kit ; variables : doigts (configuration figée), noms_doigts. #}
+<ul class="detail-ongles" data-controller="pastilles">
+    {% for cle, doigt in doigts %}
+        <li class="detail-ongles__item">
+            <span class="detail-ongles__doigt">{{ noms_doigts[cle] ?? cle }}</span>
+            <span class="detail-ongles__choix">
+                {{ doigt.forme.nom }}, {{ doigt.longueur.nom|lower }},
+                <span class="pastille-couleur" data-couleur="{{ doigt.couleur.hex }}" aria-hidden="true"></span>{{ doigt.couleur.nom|lower }}
+                {%- if doigt.nailArt.code is not defined or doigt.nailArt.code != 'uni' %}, {{ doigt.nailArt.nom|lower }}{% if doigt.couleur2 %} ({{ doigt.couleur2.nom|lower }}){% endif %}{% endif %}
+                {%- if doigt.motif %}, motif {{ doigt.motif.nom|lower }}{% endif %}, {{ doigt.finition.nom|lower }}
+                <span class="detail-ongles__taille">· taille {{ doigt.taille }}</span>
+            </span>
+        </li>
+    {% endfor %}
+</ul>

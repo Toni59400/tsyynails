@@ -1084,3 +1084,82 @@ a.tdb-tuile:hover {
     margin-block: 12px;
     padding-left: 1.25rem;
 }
+
+/* Commandes de press-on */
+.commande-admin__statut {
+    font-size: 1.05rem;
+}
+
+.commande-admin form + form,
+.commande-admin form + details {
+    margin-top: 12px;
+}
+
+.commande-admin__colonnes {
+    display: grid;
+    gap: 16px;
+}
+
+@media (min-width: 992px) {
+    .commande-admin__colonnes {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.commande-admin__infos {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 4px 12px;
+    margin: 0;
+}
+
+.commande-admin__infos dd {
+    margin: 0;
+}
+
+.apercu-mains--admin .mains {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 340px;
+}
+
+.commande-admin__ongles td,
+.commande-admin__ongles th {
+    white-space: nowrap;
+}
+
+.pastille-couleur {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-right: 0.25rem;
+    border: 1px solid rgb(0 0 0 / 20%);
+    border-radius: 50%;
+    vertical-align: -2px;
+}
+
+/* Boutique press-on : modèle ou devis commandé, demandes de devis */
+.commande-admin__produit {
+    max-width: 240px;
+    height: auto;
+    border-radius: 8px;
+}
+
+.devis-admin__photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.devis-admin__photos img {
+    width: 240px;
+    max-width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.devis-admin__description {
+    white-space: pre-line;
+}

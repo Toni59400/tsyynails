@@ -21,6 +21,26 @@
 {% for slug in constant('App\\Controller\\ConseilsController::ARTICLES')|keys %}
     <url><loc>{{ url('app_conseil', {slug: slug}) }}</loc></url>
 {% endfor %}
+{% if boutique_ouverte() %}
+    <url>
+        <loc>{{ url('app_boutique') }}</loc>
+{% for modele in modeles|slice(0, 1000) %}
+        <image:image><image:loc>{{ absolute_url(asset('uploads/modeles/' ~ modele.photo)) }}</image:loc></image:image>
+{% endfor %}
+    </url>
+    <url><loc>{{ url('app_boutique_sur_mesure') }}</loc></url>
+    <url><loc>{{ url('app_boutique_devis') }}</loc></url>
+{% for modele in modeles %}
+    <url>
+        <loc>{{ url('app_boutique_modele', {slug: modele.slug}) }}</loc>
+        <lastmod>{{ modele.modifieLe|date('Y-m-d') }}</lastmod>
+{% for photo in modele.photos %}
+        <image:image><image:loc>{{ absolute_url(asset('uploads/modeles/' ~ photo)) }}</image:loc></image:image>
+{% endfor %}
+    </url>
+{% endfor %}
+    <url><loc>{{ url('app_conditions_vente') }}</loc></url>
+{% endif %}
 {% for inspiration in inspirations %}
     <url><loc>{{ url('app_galerie_theme', {slug: inspiration.slug}) }}</loc></url>
 {% endfor %}

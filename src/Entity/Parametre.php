@@ -80,6 +80,15 @@ class Parametre
     /** Rendez-vous honorés par an pour faire monter la réduction VIP. */
     public const PRIVILEGE_VISITES_ANNUELLES = 'privilege.visites_annuelles';
 
+    /** Boutique press-on ouverte au public (0/1). */
+    public const BOUTIQUE_ACTIVE = 'boutique.active';
+    /** Livraison offerte à partir de ce montant d'articles, en euros (0 = jamais offerte). */
+    public const BOUTIQUE_FRANCO_EUROS = 'boutique.franco_euros';
+    /** Délai de fabrication annoncé avant l'expédition, en jours ouvrés. */
+    public const BOUTIQUE_DELAI_FABRICATION_JOURS = 'boutique.delai_fabrication_jours';
+    /** Poids du colis déclaré au transporteur, en grammes. */
+    public const BOUTIQUE_POIDS_COLIS_GRAMMES = 'boutique.poids_colis_grammes';
+
     /**
      * Réglages proposés dans l'admin : libellé, aide, valeur par défaut, minimum, maximum.
      *
@@ -118,6 +127,10 @@ class Parametre
         self::PRIVILEGE_REDUCTION_PAS => ['Statut VIP : bonus par année confirmée (%)', 'Ajouté à chaque anniversaire si la cliente a fait assez de rendez-vous dans l\'année.', 5, 0, 20],
         self::PRIVILEGE_REDUCTION_MAX => ['Statut VIP : plafond (%)', 'La réduction ne dépasse jamais ce pourcentage.', 15, 0, 50],
         self::PRIVILEGE_VISITES_ANNUELLES => ['Statut VIP : rendez-vous par an pour monter', 'À l\'anniversaire, la réduction augmente si la cliente a fait au moins ce nombre de rendez-vous ; sinon elle reste au même niveau (le statut n\'est jamais perdu).', 8, 1, 52],
+        self::BOUTIQUE_ACTIVE => ['Boutique press-on ouverte', 'Affiche la boutique (menu, accueil) et accepte les commandes. Avant d\'ouvrir : prix et tarifs de livraison (Boutique → Articles et tarifs), tailles de vos capsules, Sendcloud configuré, conditions de vente relues.', 0, 0, 1],
+        self::BOUTIQUE_FRANCO_EUROS => ['Boutique : livraison offerte dès (euros)', 'Montant des articles (hors livraison) à partir duquel la livraison est gratuite. 0 = jamais offerte.', 0, 0, 1000],
+        self::BOUTIQUE_DELAI_FABRICATION_JOURS => ['Boutique : délai de fabrication (jours ouvrés)', 'Annoncé à la cliente avant le paiement et dans l\'email de confirmation : délai avant l\'expédition.', 7, 1, 60],
+        self::BOUTIQUE_POIDS_COLIS_GRAMMES => ['Boutique : poids du colis (grammes)', 'Déclaré au transporteur pour l\'étiquette : boîte, 10 press-on, pads et kit de pose. Pesez un colis prêt et ajoutez une marge.', 150, 20, 2000],
     ];
 
     /** Réglage oui / non (minimum 0, maximum 1) : affiché comme un interrupteur dans l'admin. */

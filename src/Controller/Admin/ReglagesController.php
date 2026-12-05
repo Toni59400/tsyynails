@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Entity\ArticleBoutique;
 use App\Entity\Parametre;
 use App\Entity\User;
+use App\Repository\ArticleBoutiqueRepository;
 use App\Repository\ParametreRepository;
+use App\Service\Boutique\Expedition\Expedition;
+use App\Service\Boutique\Expedition\ExpeditionException;
 use App\Service\Paiement\DiagnosticStripe;
 use App\Service\Seo\IndexNow;
 use App\Service\Seo\PagesPubliques;
@@ -16,6 +20,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -102,6 +107,36 @@ final class ReglagesController extends AbstractController
             'stripe' => 'simulation' === $diagnostic->mode() ? null : $diagnostic->verifierAupresDeStripe(),
             'url_webhook' => $diagnostic->urlWebhook(),
             'evenements' => DiagnosticStripe::EVENEMENTS_REQUIS,
+        ]);
+    }
+
+    /**
+     * Diagnostic Sendcloud : mode, options de transport disponibles (codes à reporter dans les articles de livraison),
+     * adresse du webhook. Lecture seule.
+     */
+    #[AdminRoute('/sendcloud', name: 'sendcloud', options: ['methods' => ['GET']])]
+    public function sendcloud(Expedition $expedition, ArticleBoutiqueRepository $articles): Response
+    {
+        $options = [];
+        $erreur = null;
+        if ($expedition->estConfiguree()) {
+            try {
+                $options = $expedition->optionsTransport($this->parametres->valeur(Parametre::BOUTIQUE_POIDS_COLIS_GRAMMES));
+            } catch (ExpeditionException $e) {
+                $erreur = $e->getMessage();
+            }
+        }
+
+        return $this->render('admin/sendcloud.html.twig', [
+            'mode' => match (true) {
+                $expedition->estSimulation() => 'simulation',
+                $expedition->estConfiguree() => 'sendcloud',
+                default => 'non_configure',
+            },
+            'options' => $options,
+            'erreur' => $erreur,
+            'livraisons' => array_filter($articles->parCode(), static fn (ArticleBoutique $a): bool => $a->estLivraison() && ArticleBoutique::RETRAIT_SALON !== $a->getCode()),
+            'url_webhook' => $this->generateUrl('app_sendcloud_webhook', [], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
     }
 

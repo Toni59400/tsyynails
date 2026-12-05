@@ -1,0 +1,9 @@
+{# Prix d'une commande enregistrée ; variable : commande. #}
+<dl class="recap">
+    <div><dt>Commande</dt><dd>{{ commande.reference }}</dd></div>
+    {% for ligne in commande.lignes %}
+        <div><dt>{{ ligne.quantite > 1 ? ligne.quantite ~ ' × ' }}{{ ligne.libelle }}</dt><dd>{{ ligne.montant == 0 ? 'gratuit' : ligne.montant|euros }}</dd></div>
+    {% endfor %}
+    <div class="recap__total"><dt>Total</dt><dd>{{ commande.totalCentimes|euros }}</dd></div>
+    <div><dt>{{ commande.modeLivraison.libelle }}</dt><dd>{{ commande.adresseLivraison }}</dd></div>
+</dl>

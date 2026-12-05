@@ -4,6 +4,27 @@
  * un import CSS ici deviendrait un module « data: », refusé par la CSP de production.
  */
 
+import { dessinerMains } from './press_on/rendu.js';
+
+/*
+ * Commandes de press-on : aperçu des mains (même rendu que le site) et pastilles de couleur.
+ * Couleurs posées par JavaScript (CSSOM) : l'attribut style est interdit par la CSP.
+ */
+const TEINTES_PEAU = { 1: '#f6dcc8', 2: '#e9bf9f', 3: '#cf9b76', 4: '#a8714f', 5: '#7a4b33', 6: '#4f3022' };
+document.querySelectorAll('[data-apercu-press-on]').forEach((conteneur) => {
+    try {
+        const configuration = JSON.parse(conteneur.dataset.apercuPressOn);
+        dessinerMains(conteneur, { doigts: configuration.doigts || {}, peau: TEINTES_PEAU[configuration.peau] || TEINTES_PEAU[2] });
+    } catch {
+        conteneur.textContent = 'Aperçu indisponible.';
+    }
+});
+document.querySelectorAll('[data-couleur]').forEach((pastille) => {
+    if (/^#[0-9a-f]{6}$/i.test(pastille.dataset.couleur)) {
+        pastille.style.backgroundColor = pastille.dataset.couleur;
+    }
+});
+
 // Actions importantes (débit, refus, annulation) : confirmation avant l'envoi.
 // Pas d'attribut onsubmit en ligne, interdit par la politique de sécurité (CSP).
 document.addEventListener('submit', (evenement) => {

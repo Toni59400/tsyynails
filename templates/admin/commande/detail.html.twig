@@ -1,0 +1,188 @@
+{% extends '@EasyAdmin/crud/detail.html.twig' %}
+
+{% set commande = entity.instance %}
+{% set configuration = commande.configuration %}
+{% set produit = commande.produit %}
+
+{% block main %}
+    <section class="tdb-carte commande-admin">
+        <p class="commande-admin__statut">
+            <strong>{{ commande.statut.libelle }}</strong>
+            · {{ commande.typeProduit.libelle }}
+            · {{ commande.modeLivraison.libelle }}
+            · {{ commande.totalCentimes|euros }}
+            {% if commande.payeeLe %}· payée le {{ commande.payeeLe|date('d/m/Y à H:i') }}{% endif %}
+        </p>
+
+        {% if 'expedier' in actions_commande %}
+            {% if expedition_configuree %}
+                <form method="post" action="{{ path('admin_commande_action', {entityId: commande.id, action: 'expedier'}) }}"
+                      data-confirmation="Créer l'étiquette maintenant ? Elle est facturée par Sendcloud, et la cliente reçoit le lien de suivi.">
+                    <input type="hidden" name="_token" value="{{ csrf_token('commande_expedier_' ~ commande.id) }}">
+                    <button type="submit" class="btn btn-primary btn-lg"><i class="fa fa-truck-fast" aria-hidden="true"></i> Créer l'étiquette et expédier</button>
+                    {% if expedition_simulation %}<span class="badge bg-warning text-dark">simulation</span>{% endif %}
+                </form>
+            {% endif %}
+            <details class="mt-3"{% if not expedition_configuree %} open{% endif %}>
+                <summary>Colis déposé sans Sendcloud : saisir le suivi à la main</summary>
+                {{ block('formulaire_suivi') }}
+            </details>
+        {% endif %}
+
+        {% if 'prete' in actions_commande %}
+            <form method="post" action="{{ path('admin_commande_action', {entityId: commande.id, action: 'prete'}) }}"
+                  data-confirmation="Le kit est prêt ? La cliente est prévenue par email qu'elle peut venir le chercher.">
+                <input type="hidden" name="_token" value="{{ csrf_token('commande_prete_' ~ commande.id) }}">
+                <button type="submit" class="btn btn-primary btn-lg"><i class="fa fa-store" aria-hidden="true"></i> Prête à retirer au salon</button>
+            </form>
+        {% endif %}
+
+        {% if commande.aUneEtiquette %}
+            <p class="mt-3">
+                <a class="btn btn-secondary" href="{{ path('admin_commande_etiquette', {entityId: commande.id, format: 'A4'}) }}" target="_blank" rel="noopener"><i class="fa fa-print" aria-hidden="true"></i> Étiquette A4</a>
+                <a class="btn btn-outline-secondary" href="{{ path('admin_commande_etiquette', {entityId: commande.id, format: 'A6'}) }}" target="_blank" rel="noopener">Étiquette A6 (imprimante d'étiquettes)</a>
+            </p>
+        {% endif %}
+        {% if commande.numeroSuivi %}
+            <p class="mt-2">
+                Suivi {{ commande.transporteur }} : <strong>{{ commande.numeroSuivi }}</strong>
+                {% if commande.urlSuivi %}· <a href="{{ commande.urlSuivi }}" target="_blank" rel="noopener noreferrer">page de suivi</a>{% endif %}
+            </p>
+            {% if commande.statut.value == 'expediee' %}
+                <details>
+                    <summary>Corriger le suivi</summary>
+                    {{ block('formulaire_suivi') }}
+                </details>
+            {% endif %}
+        {% endif %}
+
+        {% if 'livree' in actions_commande %}
+            <form method="post" action="{{ path('admin_commande_action', {entityId: commande.id, action: 'livree'}) }}" class="mt-3"
+                  data-confirmation="{{ commande.statut.value == 'prete' ? 'La cliente a récupéré son kit ?' : 'Marquer le colis comme livré ?' }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('commande_livree_' ~ commande.id) }}">
+                <button type="submit" class="btn btn-success"><i class="fa fa-check" aria-hidden="true"></i>
+                    {{ commande.statut.value == 'prete' ? 'Remise à la cliente' : 'Marquer livrée' }}</button>
+                {% if commande.statut.value == 'expediee' %}<span class="tdb-aide">(automatique quand le transporteur confirme la livraison)</span>{% endif %}
+            </form>
+        {% endif %}
+
+        {% if 'annuler' in actions_commande %}
+            <form method="post" action="{{ path('admin_commande_action', {entityId: commande.id, action: 'annuler'}) }}" class="mt-3"
+                  data-confirmation="{{ commande.statut.value == 'payee' ? 'Annuler la commande et rembourser ' ~ commande.totalCentimes|euros ~ ' à la cliente ?' : 'Annuler cette commande non payée ?' }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('commande_annuler_' ~ commande.id) }}">
+                <button type="submit" class="btn btn-outline-danger"><i class="fa fa-ban" aria-hidden="true"></i>
+                    {{ commande.statut.value == 'payee' ? 'Annuler et rembourser' : 'Annuler' }}</button>
+            </form>
+        {% endif %}
+    </section>
+
+    <div class="commande-admin__colonnes">
+        <section class="tdb-carte">
+            {% if produit %}
+                <h2 class="tdb-carte__titre">{{ produit.type == 'devis' ? 'Création sur devis ' ~ produit.reference : 'Modèle « ' ~ produit.nom ~ ' »' }}</h2>
+                {% if produit.image %}<img class="commande-admin__produit" src="{{ produit.image }}" alt="{{ produit.texte_image }}" width="240" height="240">{% endif %}
+                {% if produit.details %}<p>{{ produit.details }}</p>{% endif %}
+                {% if commande.demandeDevis %}
+                    <p><a href="{{ path('admin_demande_devis_detail', {entityId: commande.demandeDevis.id}) }}">Voir la demande (photos d'inspiration, description)</a></p>
+                {% elseif produit.id is defined %}
+                    <p><a href="{{ path('admin_modele_press_on_edit', {entityId: produit.id}) }}">Voir le modèle</a></p>
+                {% endif %}
+            {% else %}
+                <h2 class="tdb-carte__titre">Création</h2>
+                {# Même rendu que le site (assets/press_on/rendu.js), initialisé par admin.js. #}
+                <div class="apercu-mains apercu-mains--admin" data-apercu-press-on="{{ configuration|json_encode }}" role="img"
+                     aria-label="Aperçu des deux mains avec les press-on commandés"></div>
+            {% endif %}
+            <p class="tdb-aide">Mains {{ configuration.mains_differentes ? 'différentes (10 tailles)' : 'identiques (mêmes tailles à gauche et à droite)' }}.</p>
+        </section>
+
+        <section class="tdb-carte">
+            <h2 class="tdb-carte__titre">Cliente et livraison</h2>
+            <dl class="commande-admin__infos">
+                <dt>Cliente</dt><dd>{{ commande.nomComplet }}{% if commande.client %} · <a href="{{ path('admin_client_detail', {entityId: commande.client.id}) }}">fiche</a>{% endif %}</dd>
+                <dt>Email</dt><dd>{% if commande.email %}<a href="mailto:{{ commande.email }}">{{ commande.email }}</a>{% else %}—{% endif %}</dd>
+                <dt>Téléphone</dt><dd>{% if commande.telephone %}<a href="tel:{{ commande.telephone }}">{{ commande.telephone|telephone }}</a>{% else %}—{% endif %}</dd>
+                <dt>Livraison</dt><dd>{{ commande.modeLivraison.libelle }}<br>{{ commande.adresseLivraison }}</dd>
+                {% if commande.noteCliente %}<dt>Message</dt><dd>{{ commande.noteCliente }}</dd>{% endif %}
+            </dl>
+            <h3 class="h6 mt-3">À mettre dans le colis</h3>
+            <ul>
+                <li>10 press-on ({{ produit ? 'tailles ci-dessous' : 'détail ci-dessous' }})</li>
+                <li>Contenu du pack (pads, boîte, kit de pose)</li>
+                {% if commande.padsSupplementaires > 0 %}<li><strong>+ {{ commande.padsSupplementaires }}</strong> sachet{{ commande.padsSupplementaires > 1 ? 's' }} de pads</li>{% endif %}
+                {% if commande.kitsSupplementaires > 0 %}<li><strong>+ {{ commande.kitsSupplementaires }}</strong> kit{{ commande.kitsSupplementaires > 1 ? 's' }} de pose</li>{% endif %}
+            </ul>
+            <h3 class="h6 mt-3">Prix</h3>
+            <table class="table table-sm">
+                <tbody>
+                    {% for ligne in commande.lignes %}
+                        <tr><td>{{ ligne.quantite > 1 ? ligne.quantite ~ ' × ' }}{{ ligne.libelle }}</td><td class="text-end">{{ ligne.montant|euros }}</td></tr>
+                    {% endfor %}
+                    <tr><th scope="row">Total payé</th><th class="text-end">{{ commande.totalCentimes|euros }}</th></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <section class="tdb-carte">
+        <h2 class="tdb-carte__titre">{{ produit ? 'Tailles' : 'Fabrication ongle par ongle' }}</h2>
+        <div class="table-responsive">
+            <table class="table table-sm commande-admin__ongles">
+                {% if produit %}
+                <thead>
+                    <tr><th scope="col">Doigt</th><th scope="col">Taille</th></tr>
+                </thead>
+                <tbody>
+                    {% for cle, doigt in configuration.doigts %}
+                        <tr><th scope="row">{{ noms_doigts[cle] ?? cle }}</th><td>n° {{ doigt.taille }} ({{ doigt.largeur|number_format(1, ',') }} mm)</td></tr>
+                    {% endfor %}
+                </tbody>
+                {% else %}
+                <thead>
+                    <tr><th scope="col">Doigt</th><th scope="col">Taille</th><th scope="col">Forme</th><th scope="col">Longueur</th><th scope="col">Couleur</th><th scope="col">Nail art</th><th scope="col">2e couleur</th><th scope="col">Motif</th><th scope="col">Finition</th></tr>
+                </thead>
+                <tbody>
+                    {% for cle, doigt in configuration.doigts %}
+                        <tr>
+                            <th scope="row">{{ noms_doigts[cle] ?? cle }}</th>
+                            <td>n° {{ doigt.taille }} ({{ doigt.largeur|number_format(1, ',') }} mm)</td>
+                            <td>{{ doigt.forme.nom }}</td>
+                            <td>{{ doigt.longueur.nom }}{% if doigt.longueur.mm is defined %} (+{{ doigt.longueur.mm }} mm){% endif %}</td>
+                            <td><span class="pastille-couleur" data-couleur="{{ doigt.couleur.hex }}" aria-hidden="true"></span> {{ doigt.couleur.nom }} <code>{{ doigt.couleur.hex }}</code></td>
+                            <td>{{ doigt.nailArt.nom }}</td>
+                            <td>{% if doigt.couleur2 %}<span class="pastille-couleur" data-couleur="{{ doigt.couleur2.hex }}" aria-hidden="true"></span> {{ doigt.couleur2.nom }}{% else %}—{% endif %}</td>
+                            <td>{{ doigt.motif ? doigt.motif.nom : '—' }}</td>
+                            <td>{{ doigt.finition.nom }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                {% endif %}
+            </table>
+        </div>
+    </section>
+
+    <section class="tdb-carte">
+        {{ parent() }}
+    </section>
+{% endblock %}
+
+{% block formulaire_suivi %}
+    <form method="post" action="{{ path('admin_commande_suivi', {entityId: commande.id}) }}" class="row g-2 mt-1">
+        <div class="col-sm-3">
+            <label class="form-label" for="suivi-transporteur">Transporteur</label>
+            <input class="form-control" id="suivi-transporteur" name="transporteur" required maxlength="60" value="{{ commande.transporteur ?? 'Colissimo' }}">
+        </div>
+        <div class="col-sm-3">
+            <label class="form-label" for="suivi-numero">Numéro de suivi</label>
+            <input class="form-control" id="suivi-numero" name="numero" required maxlength="80" value="{{ commande.numeroSuivi }}">
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="suivi-url">Lien de suivi (https://…)</label>
+            <input class="form-control" id="suivi-url" name="url" type="url" maxlength="500" value="{{ commande.urlSuivi }}" placeholder="https://www.laposte.fr/outils/suivre-vos-envois?code=…">
+        </div>
+        <div class="col-12">
+            <input type="hidden" name="_token" value="{{ csrf_token('commande_suivi_' ~ commande.id) }}">
+            <button type="submit" class="btn btn-secondary">Enregistrer le suivi{{ commande.statut.value == 'payee' ? ' et prévenir la cliente' }}</button>
+        </div>
+    </form>
+{% endblock %}

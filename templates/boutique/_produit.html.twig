@@ -1,0 +1,11 @@
+{# Rappel du produit commandé (modèle de la collection ou création sur devis) ; variable : produit (copie de ProduitsPressOn). #}
+<div class="produit-commande">
+    {% if produit.image %}
+        <img class="produit-commande__photo" src="{{ produit.image }}" alt="{{ produit.texte_image }}" width="96" height="96">
+    {% endif %}
+    <div>
+        <p class="produit-commande__nom">{{ produit.type == 'devis' ? produit.nom : 'Modèle « ' ~ produit.nom ~ ' »' }}</p>
+        {% if produit.details %}<p class="produit-commande__details">{{ produit.details|length > 140 ? produit.details|slice(0, 139) ~ '…' : produit.details }}</p>{% endif %}
+        <p class="produit-commande__prix">{{ produit.prix|euros }} <span class="page__note">le kit complet</span></p>
+    </div>
+</div>

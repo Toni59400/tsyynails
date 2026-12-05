@@ -1,0 +1,107 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Votre commande {{ commande.reference }} · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block mesure %}{% if mesure %}<template data-mesure="{{ mesure|json_encode }}"></template>{% endif %}{% endblock %}
+
+{% block contenu %}
+    {% set statut = commande.statut.value %}
+    {% set retrait = commande.modeLivraison.value == 'retrait_salon' %}
+    <div class="conteneur page boutique">
+        <h1>
+            {%- if statut == 'paiement_en_cours' -%}Paiement non finalisé
+            {%- elseif statut == 'payee' -%}Commande confirmée
+            {%- elseif statut == 'expediee' -%}Votre colis est en route
+            {%- elseif statut == 'prete' -%}Votre kit vous attend au salon
+            {%- elseif statut == 'livree' -%}{{ retrait ? 'Kit remis' : 'Colis livré' }}
+            {%- else -%}Commande {{ commande.statut.libelle|lower }}{%- endif -%}
+        </h1>
+
+        <ol class="suivi-commande" aria-label="Avancement de la commande">
+            {% set etapes = retrait
+                ? {payee: 'Payée', prete: 'Prête au salon', livree: 'Remise'}
+                : {payee: 'Payée', expediee: 'Expédiée', livree: 'Livrée'} %}
+            {% set rang = {payee: 1, expediee: 2, prete: 2, livree: 3}[statut] ?? 0 %}
+            {% for cle, libelle in etapes %}
+                <li class="suivi-commande__etape{{ loop.index <= rang ? ' suivi-commande__etape--faite' }}"{% if loop.index == rang %} aria-current="step"{% endif %}>{{ libelle }}</li>
+            {% endfor %}
+        </ol>
+
+        <div class="tunnel-colonnes">
+            <div>
+                {% if statut == 'paiement_en_cours' %}
+                    <p>Le paiement n'a pas encore été confirmé. Votre commande est gardée 24 heures.</p>
+                    <p><a class="bouton" href="{{ path('app_boutique_paiement', {jeton: commande.jetonSuivi}) }}">Reprendre le paiement</a></p>
+                {% elseif statut == 'payee' %}
+                    <p class="alerte alerte--succes" role="status">
+                        Merci {{ commande.prenom }} ! Votre paiement est bien reçu et vos press-on partent en fabrication.
+                    </p>
+                    <p>
+                        {% if retrait %}
+                            Je vous préviens par email dès que votre kit est prêt au salon, environ {{ delai_jours }} jours après la commande.
+                        {% else %}
+                            Votre colis part environ {{ delai_jours }} jours après la commande ; vous recevrez alors le lien de suivi par email.
+                        {% endif %}
+                    </p>
+                    {% if not app.user %}
+                        <p class="alerte alerte--info">
+                            Créez votre compte avec l'adresse {{ commande.email }} pour cumuler des points de fidélité sur vos prochaines commandes.
+                            <a href="{{ path('app_inscription') }}">Créer mon compte</a>
+                        </p>
+                    {% endif %}
+                {% elseif statut == 'expediee' %}
+                    <p>
+                        Expédié le {{ commande.expedieeLe|date_fr('d MMMM yyyy') }}
+                        {%- if commande.transporteur %} avec {{ commande.transporteur }}{% endif %}.
+                        {% if commande.numeroSuivi %}Numéro de suivi : <strong>{{ commande.numeroSuivi }}</strong>.{% endif %}
+                    </p>
+                    {% if commande.urlSuivi %}
+                        <p><a class="bouton" href="{{ commande.urlSuivi }}" target="_blank" rel="noopener noreferrer">Suivre mon colis</a></p>
+                    {% endif %}
+                {% elseif statut == 'prete' %}
+                    <p class="alerte alerte--succes" role="status">Votre kit est prêt ! Venez le chercher au salon pendant les horaires d'ouverture.</p>
+                    {{ include('site/_adresse.html.twig') }}
+                {% elseif statut == 'livree' %}
+                    <p>Bonne pose, {{ commande.prenom }} ! Un souci avec un ongle ? <a href="{{ path('app_infos') }}#contact">Écrivez-moi</a>.</p>
+                    {% if commande.urlSuivi %}<p><a href="{{ commande.urlSuivi }}" target="_blank" rel="noopener noreferrer">Voir le suivi du colis</a></p>{% endif %}
+                {% elseif statut == 'remboursee' %}
+                    <p>Votre commande a été annulée et remboursée ({{ commande.totalCentimes|euros }}). Le remboursement apparaît sous quelques jours sur votre compte.</p>
+                {% else %}
+                    <p>Aucun montant n'a été débité. <a href="{{ path('app_boutique') }}">Retour à la boutique</a></p>
+                {% endif %}
+
+                {% if commande.produit %}
+                    {{ include('boutique/_produit.html.twig', {produit: commande.produit}) }}
+                    <details class="recap-boutique__details">
+                        <summary>Vos tailles</summary>
+                        {{ include('boutique/_tailles_kit.html.twig', {doigts: commande.configuration.doigts, noms_doigts: noms_doigts}) }}
+                    </details>
+                {% elseif commande.configuration.doigts is defined %}
+                    <div class="apercu-mains" data-controller="apercu-press-on"
+                         data-apercu-press-on-configuration-value="{{ commande.configuration|json_encode }}"
+                         data-apercu-press-on-peaux-value="{{ teintes_peau()|json_encode }}"
+                         role="img" aria-label="Aperçu de vos press-on"></div>
+                    <details class="recap-boutique__details">
+                        <summary>Détail ongle par ongle</summary>
+                        {{ include('boutique/_ongles.html.twig', {doigts: commande.configuration.doigts, noms_doigts: noms_doigts}) }}
+                    </details>
+                {% endif %}
+            </div>
+
+            <div>
+                {{ include('boutique/_lignes.html.twig') }}
+                <p class="page__note">Gardez cette page : son adresse vous permet de suivre votre commande. Elle figure aussi dans votre email de confirmation.</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

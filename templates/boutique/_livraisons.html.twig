@@ -1,0 +1,8 @@
+{# Modes de réception et leurs prix ; variables : modes (mode, prix), franco. #}
+{% for choix in modes %}
+    {{- choix.mode.libelle }} ({{ choix.prix == 0 ? 'gratuit' : choix.prix|euros }}){{ loop.last ? '.' : ', ' -}}
+{% else %}
+    Modes de livraison bientôt disponibles.
+{% endfor %}
+{% if franco > 0 %}Livraison offerte dès {{ franco|euros }} d'achat.{% endif %}
+Un lien de suivi vous est envoyé par email.

@@ -6,6 +6,7 @@ namespace App\EventListener;
 
 use App\Entity\HoraireOuverture;
 use App\Entity\Inspiration;
+use App\Entity\ModelePressOn;
 use App\Entity\Photo;
 use App\Entity\Prestation;
 use App\Entity\QuestionFrequente;
@@ -21,7 +22,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * Quand l'admin modifie un contenu public (prestation, photo, thème, FAQ, horaires), les pages concernées
+ * Quand l'admin modifie un contenu public (prestation, photo, thème, FAQ, horaires, modèle de press-on), les pages concernées
  * sont signalées à IndexNow. L'envoi a lieu après la réponse (kernel.terminate) : l'admin n'attend pas.
  */
 #[AsDoctrineListener(event: Events::postPersist)]
@@ -77,6 +78,7 @@ final class SignalerModificationsIndexNowListener
             $entite instanceof Inspiration => [['app_galerie_theme', ['slug' => $entite->getSlug()]], ['app_galerie', []]],
             $entite instanceof QuestionFrequente => [['app_faq', []]],
             $entite instanceof HoraireOuverture => [['app_infos', []], ['app_accueil', []]],
+            $entite instanceof ModelePressOn && '' !== $entite->getSlug() => [['app_boutique_modele', ['slug' => $entite->getSlug()]], ['app_boutique', []]],
             default => [],
         };
         foreach ($routes as [$route, $parametres]) {

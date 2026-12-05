@@ -6,6 +6,8 @@ namespace App\Controller\Admin;
 
 use App\Entity\Reservation;
 use App\Entity\User;
+use App\Repository\CommandeRepository;
+use App\Repository\DemandeDevisRepository;
 use App\Service\Paiement\DiagnosticStripe;
 use App\Service\Reservation\Tarification;
 use App\Service\Statistiques\TableauDeBord;
@@ -29,6 +31,8 @@ final class DashboardController extends AbstractDashboardController
         private readonly ClockInterface $clock,
         private readonly DiagnosticStripe $stripe,
         private readonly Tarification $tarification,
+        private readonly CommandeRepository $commandes,
+        private readonly DemandeDevisRepository $demandesDevis,
     ) {
     }
 
@@ -47,6 +51,8 @@ final class DashboardController extends AbstractDashboardController
             'alerte_stripe' => \in_array(Reservation::MODE_CARTE, $this->tarification->modesPaiementEnLigne(), true) && 'live' !== $this->stripe->mode()
                 ? $this->stripe->mode() : null,
             'periodes' => TableauDeBord::PERIODES,
+            'commandes_a_preparer' => $this->commandes->countAPreparer(),
+            'devis_a_etudier' => $this->demandesDevis->countNouvelles(),
         ]);
     }
 
@@ -75,6 +81,19 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToRoute('Nouveau rendez-vous', 'fa fa-calendar-plus', 'admin_rendez_vous_nouveau');
         yield MenuItem::linkToRoute('Synchroniser mon agenda', 'fa fa-arrows-rotate', 'admin_synchro_agenda_index');
         yield MenuItem::linkTo(ClientCrudController::class, 'Clientes', 'fa fa-users');
+
+        yield MenuItem::section('Boutique press-on');
+        $aPreparer = $this->commandes->countAPreparer();
+        $menuCommandes = MenuItem::linkTo(CommandeCrudController::class, 'Commandes', 'fa fa-box');
+        yield $aPreparer > 0 ? $menuCommandes->setBadge($aPreparer, 'warning') : $menuCommandes;
+        $aEtudier = $this->demandesDevis->countNouvelles();
+        $menuDevis = MenuItem::linkTo(DemandeDevisCrudController::class, 'Demandes de devis', 'fa fa-image');
+        yield $aEtudier > 0 ? $menuDevis->setBadge($aEtudier, 'warning') : $menuDevis;
+        yield MenuItem::linkTo(ModelePressOnCrudController::class, 'Modèles de la collection', 'fa fa-gem');
+        yield MenuItem::linkTo(ArticleBoutiqueCrudController::class, 'Articles et tarifs', 'fa fa-tags');
+        yield MenuItem::linkTo(OptionPressOnCrudController::class, 'Options du créateur', 'fa fa-palette');
+        yield MenuItem::linkTo(TaillePressOnCrudController::class, 'Tailles des capsules', 'fa fa-ruler-horizontal');
+        yield MenuItem::linkToRoute('Voir la boutique', 'fa fa-store', 'app_boutique');
 
         yield MenuItem::section('Catalogue');
         yield MenuItem::linkTo(PrestationCrudController::class, 'Prestations', 'fa fa-hand-sparkles');

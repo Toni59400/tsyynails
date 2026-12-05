@@ -1,0 +1,18 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ commande.prenom }},</p>
+    <p>Vos press-on sont <strong>en route</strong>{% if commande.transporteur %} avec {{ commande.transporteur }}{% endif %} !</p>
+    {% if commande.numeroSuivi %}<p>Numéro de suivi : <strong>{{ commande.numeroSuivi }}</strong></p>{% endif %}
+    {% if commande.urlSuivi %}
+        <p style="margin:20px 0;">
+            <a href="{{ commande.urlSuivi }}"
+               style="display:inline-block;padding:12px 22px;border-radius:999px;background:#7a4747;color:#ffffff;text-decoration:none;font-weight:bold;">Suivre mon colis</a>
+        </p>
+    {% endif %}
+    <p>{{ commande.modeLivraison.libelle }} : {{ commande.adresseLivraison }}</p>
+    <p style="font-size:14px;color:#6f625e;">
+        Conseil de pose : nettoyez l'ongle avec la lingette, laissez sécher, posez la pastille puis le press-on en appuyant 30 secondes.
+        Un souci à la réception ? Répondez à cet email avec une photo.
+    </p>
+    {{ include('emails/commande/_lien_suivi.html.twig') }}
+{% endblock %}

@@ -1,0 +1,15 @@
+{# Récapitulatif d'une commande de press-on dans un email ; variable : commande. #}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0;border-collapse:collapse;font-size:15px;">
+    <tr><td style="padding:6px 0;color:#6f625e;">Commande</td><td style="padding:6px 0;text-align:right;"><strong>{{ commande.reference }}</strong></td></tr>
+    {% for ligne in commande.lignes %}
+        <tr>
+            <td style="padding:6px 0;border-top:1px solid #f3ebe4;">{{ ligne.quantite > 1 ? ligne.quantite ~ ' × ' }}{{ ligne.libelle }}</td>
+            <td style="padding:6px 0;border-top:1px solid #f3ebe4;text-align:right;">{{ ligne.montant == 0 ? 'gratuit' : ligne.montant|euros }}</td>
+        </tr>
+    {% endfor %}
+    <tr>
+        <td style="padding:8px 0;border-top:2px solid #e8dcd6;"><strong>Total payé</strong></td>
+        <td style="padding:8px 0;border-top:2px solid #e8dcd6;text-align:right;"><strong>{{ commande.totalCentimes|euros }}</strong></td>
+    </tr>
+    <tr><td colspan="2" style="padding:8px 0;color:#6f625e;">{{ commande.modeLivraison.libelle }} : {{ commande.adresseLivraison }}</td></tr>
+</table>

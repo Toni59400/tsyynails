@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: MouvementPointsRepository::class, readOnly: true)]
 #[ORM\Index(name: 'idx_mouvement_client', fields: ['client'])]
 #[ORM\UniqueConstraint(name: 'uniq_mouvement_reservation_motif', fields: ['reservation', 'motif'])]
+#[ORM\UniqueConstraint(name: 'uniq_mouvement_commande_motif', fields: ['commande', 'motif'])]
 class MouvementPoints
 {
     #[ORM\Id]
@@ -37,6 +38,11 @@ class MouvementPoints
     #[ORM\JoinColumn(nullable: true)]
     private ?Reservation $reservation;
 
+    /** Commande de press-on qui a rapporté ces points (une seule fois par commande). */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Commande $commande;
+
     /** Email de l'admin à l'origine du mouvement, null si automatique. */
     #[ORM\Column(length: 180, nullable: true)]
     private ?string $auteur;
@@ -54,6 +60,7 @@ class MouvementPoints
         ?Reservation $reservation = null,
         ?string $auteur = null,
         ?string $commentaire = null,
+        ?Commande $commande = null,
     ) {
         if (0 === $delta) {
             throw new \InvalidArgumentException('Un mouvement de points ne peut pas être nul.');
@@ -65,6 +72,7 @@ class MouvementPoints
         $this->reservation = $reservation;
         $this->auteur = $auteur;
         $this->commentaire = $commentaire;
+        $this->commande = $commande;
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -91,6 +99,11 @@ class MouvementPoints
     public function getReservation(): ?Reservation
     {
         return $this->reservation;
+    }
+
+    public function getCommande(): ?Commande
+    {
+        return $this->commande;
     }
 
     public function getAuteur(): ?string

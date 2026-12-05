@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 final class ProtectionPreproductionSubscriber implements EventSubscriberInterface
 {
-    private const CHEMINS_LIBRES = ['/stripe/webhook'];
+    private const CHEMINS_LIBRES = ['/stripe/webhook', '/sendcloud/webhook'];
 
     public function __construct(#[Autowire(env: 'PREPRODUCTION_ACCES')] private readonly string $acces)
     {

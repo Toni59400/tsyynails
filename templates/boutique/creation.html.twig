@@ -1,0 +1,83 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Votre création · Press-on · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page boutique">
+        {{ include('boutique/_retour.html.twig', retour) }}
+        {{ include('boutique/_etapes.html.twig', {etape: 2}) }}
+        <h1>Créez vos press-on</h1>
+
+        {% if erreur %}
+            <div class="alerte alerte--erreur" role="alert">{{ erreur }}</div>
+        {% endif %}
+
+        <noscript>
+            <p class="alerte alerte--erreur">Le créateur a besoin de JavaScript. Activez-le, ou contactez-moi pour commander par message.</p>
+        </noscript>
+
+        <form method="post" class="createur" data-controller="createur-press-on"
+              data-createur-press-on-catalogue-value="{{ catalogue|json_encode }}"
+              data-createur-press-on-tailles-value="{{ tailles_choisies|json_encode(constant('JSON_FORCE_OBJECT')) }}"
+              data-createur-press-on-ongles-value="{{ ongles|json_encode(constant('JSON_FORCE_OBJECT')) }}"
+              data-createur-press-on-peau-value="{{ peau }}"
+              data-createur-press-on-prix-pack-value="{{ prix_pack }}">
+
+            <p class="createur__aide">
+                <strong>Glissez</strong> une couleur, une forme ou un motif sur un ongle, ou sur « Les 10 ongles ».
+                Sur téléphone : appui long sur le choix, puis glissez.
+                Vous pouvez aussi <strong>toucher</strong> des ongles pour les sélectionner, puis toucher un choix.
+                Glissez un ongle sur un autre pour copier son design.
+            </p>
+
+            <div class="createur__grille">
+                <div class="createur__scene">
+                    <div class="createur__mains mains-virtuelles" data-createur-press-on-target="mains"
+                         role="group" aria-label="Vos mains : touchez un ongle pour le sélectionner"></div>
+                    <div class="createur__barre">
+                        <div class="createur__peaux" data-createur-press-on-target="peaux" role="group" aria-label="Teinte de peau de l'aperçu"></div>
+                        <button type="button" class="bouton bouton--compact bouton--secondaire" data-createur-press-on-target="annuler"
+                                data-action="createur-press-on#annuler" disabled>Annuler</button>
+                    </div>
+                </div>
+
+                <div class="createur__outils">
+                    <div class="createur__selection">
+                        <p class="createur__titre-outil" id="titre-selection">Ongles sélectionnés</p>
+                        <div class="createur__puces" data-createur-press-on-target="groupes" role="group" aria-labelledby="titre-selection"></div>
+                        <div class="createur__puces createur__puces--doigts" data-createur-press-on-target="puces" role="group" aria-labelledby="titre-selection"></div>
+                    </div>
+
+                    <div class="createur__onglets" data-createur-press-on-target="onglets" role="tablist" aria-label="Familles de choix"></div>
+                    <div class="createur__palette" data-createur-press-on-target="palette" role="tabpanel"></div>
+                </div>
+            </div>
+
+            <p class="visuellement-cache" data-createur-press-on-target="annonce" aria-live="polite"></p>
+
+            <div class="createur__pied">
+                <p class="createur__prix">
+                    <span>Votre kit</span>
+                    <strong data-createur-press-on-target="total">{{ prix_pack|euros }}</strong>
+                    <span class="page__note" data-createur-press-on-target="detail"></span>
+                </p>
+                <input type="hidden" name="configuration" data-createur-press-on-target="champ">
+                <input type="hidden" name="_token" value="{{ csrf_token('boutique_creation') }}">
+                <div class="boutique__navigation">
+                    {{ include('boutique/_retour.html.twig', retour) }}
+                    <button type="submit" class="bouton">Voir le récapitulatif</button>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}

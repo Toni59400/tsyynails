@@ -22,6 +22,8 @@ enum MotifMouvementPoints: string
     case PARRAINAGE = 'parrainage';
     /** Questionnaire de satisfaction (QR code du salon), une seule fois par cliente. */
     case QUESTIONNAIRE = 'questionnaire';
+    /** Commande de press-on expédiée (cliente connectée en commandant). */
+    case ACHAT = 'achat';
 
     public function libelle(): string
     {
@@ -34,6 +36,7 @@ enum MotifMouvementPoints: string
             self::EXPIRATION => 'Expiration',
             self::PARRAINAGE => 'Parrainage',
             self::QUESTIONNAIRE => 'Questionnaire',
+            self::ACHAT => 'Achat boutique',
         };
     }
 }

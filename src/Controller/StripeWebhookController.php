@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\EvenementStripe;
+use App\Repository\CommandeRepository;
 use App\Repository\EvenementStripeRepository;
 use App\Repository\ReservationRepository;
+use App\Service\Boutique\CommandeWorkflow;
 use App\Service\Reservation\ReservationWorkflow;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -21,7 +23,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Notifications de Stripe. Signature vérifiée, chaque événement traité une seule fois.
  * À déclarer dans le tableau de bord Stripe : https://<domaine>/stripe/webhook,
- * événements payment_intent.amount_capturable_updated (acompte) et payment_intent.succeeded (reste payé par carte).
+ * événements payment_intent.amount_capturable_updated (acompte) et payment_intent.succeeded (reste payé par carte,
+ * commande de press-on).
  */
 final class StripeWebhookController
 {
@@ -30,6 +33,8 @@ final class StripeWebhookController
         private readonly EvenementStripeRepository $evenements,
         private readonly ReservationRepository $reservations,
         private readonly ReservationWorkflow $workflow,
+        private readonly CommandeRepository $commandes,
+        private readonly CommandeWorkflow $commandeWorkflow,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
     ) {
@@ -65,6 +70,11 @@ final class StripeWebhookController
             $reservation = $this->reservations->findOneBy(['soldePaymentIntentId' => $evenement->data->object->id]);
             if (null !== $reservation) {
                 $this->workflow->soldePayeParCarte($reservation);
+            }
+            // Commande de press-on payée.
+            $commande = $this->commandes->findOneBy(['stripePaymentIntentId' => $evenement->data->object->id]);
+            if (null !== $commande) {
+                $this->commandeWorkflow->paiementRecu($commande);
             }
         }
 

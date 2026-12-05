@@ -1,0 +1,77 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Press-on d'après votre photo : demande de devis · {{ salon.nom }}{% endblock %}
+{% block description %}Envoyez la photo des ongles qui vous font envie : {{ salon.nom }} vous répond par email avec le prix, puis fabrique vos press-on à la main, à vos tailles.{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not ouverte %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_fil_ariane({'Accueil': url('app_accueil'), 'Press-on': url('app_boutique'), 'Demande de devis': url('app_boutique_devis')}) }}</script>
+{% endblock %}
+
+{% macro champ(champ, attributs = {}) %}
+    <div class="champ{{ champ.vars.valid ? '' : ' champ--erreur' }}">
+        {{ form_label(champ) }}
+        {{ form_widget(champ, {attr: champ.vars.attr|merge(attributs)}) }}
+        {{ form_help(champ) }}
+        {{ form_errors(champ) }}
+    </div>
+{% endmacro %}
+
+{% block contenu %}
+    <div class="conteneur page boutique">
+        {{ include('site/_fil_ariane.html.twig', {etapes: {'Accueil': path('app_accueil'), 'Press-on': path('app_boutique'), 'Demande de devis': path('app_boutique_devis')}}) }}
+
+        <header class="boutique__entete">
+            <p class="boutique__surtitre">Press-on d'après votre inspiration</p>
+            <h1>Vous avez vu des ongles qui vous plaisent ?</h1>
+            <p class="boutique__chapo">
+                Envoyez-moi la photo : je vous dis par email si je peux les réaliser en press-on, et à quel prix.
+                Vous n'avez plus qu'à indiquer vos tailles pour commander.
+            </p>
+        </header>
+
+        <div class="tunnel-colonnes">
+            {{ form_start(formulaire, {attr: {class: 'formulaire', novalidate: 'novalidate'}}) }}
+                {% if not formulaire.vars.valid %}
+                    <div class="alerte alerte--erreur" role="alert">Vérifiez les champs signalés ci-dessous.</div>
+                {% endif %}
+                {{ _self.champ(formulaire.photos) }}
+                {{ _self.champ(formulaire.description) }}
+                <h2 class="formulaire__titre">Vos coordonnées</h2>
+                {% for champ in [formulaire.prenom, formulaire.nom, formulaire.email, formulaire.telephone] %}
+                    {{ _self.champ(champ) }}
+                {% endfor %}
+                <p class="formulaire__note">
+                    Vos photos et coordonnées servent uniquement à vous répondre et, si vous commandez, à fabriquer vos press-on.
+                    Elles ne sont jamais publiées ; sans commande, elles sont supprimées au bout de 6 mois.
+                    <a href="{{ path('app_confidentialite') }}">Politique de confidentialité</a>.
+                </p>
+                <div class="boutique__navigation">
+                    {{ include('boutique/_retour.html.twig', {url: path('app_boutique'), libelle: 'Retour aux press-on'}) }}
+                    <button type="submit" class="bouton">Envoyer ma demande</button>
+                </div>
+            {{ form_end(formulaire) }}
+
+            <aside class="boutique__bloc" aria-labelledby="titre-suite">
+                <h2 id="titre-suite">Et ensuite ?</h2>
+                <ol class="boutique__etapes">
+                    <li>Je regarde votre inspiration et vous réponds par email.</li>
+                    <li>Si c'est réalisable, l'email contient le prix du kit complet et un lien pour commander (valable {{ constant('App\\Entity\\DemandeDevis::VALIDITE_JOURS') }} jours).</li>
+                    <li>Vous indiquez vos tailles à l'écran, choisissez la livraison et payez par carte.</li>
+                    <li>Je fabrique vos press-on à la main, puis je vous les envoie ou vous les gardez au salon.</li>
+                </ol>
+                <p class="page__note">Une demande ne vous engage à rien.</p>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

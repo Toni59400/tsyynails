@@ -1,0 +1,14 @@
+{#
+    Fil d'étapes de la commande de press-on.
+    etape = 1 (tailles), 2 (création), 3 (récapitulatif) ou 4 (paiement) ;
+    creation = false pour un modèle de la collection ou une création sur devis (pas d'étape « Création »).
+#}
+{% set liste = (creation ?? true) ? {1: 'Tailles', 2: 'Création', 3: 'Récapitulatif', 4: 'Paiement'} : {1: 'Tailles', 3: 'Récapitulatif', 4: 'Paiement'} %}
+<ol class="tunnel-etapes" aria-label="Étapes de la commande">
+    {% for numero, libelle in liste %}
+        <li class="tunnel-etapes__item{{ numero < etape ? ' tunnel-etapes__item--faite' }}"
+            {% if numero == etape %}aria-current="step"{% endif %}>
+            {{ libelle }}
+        </li>
+    {% endfor %}
+</ol>

@@ -1,0 +1,9 @@
+{# Tailles d'un kit (modèle ou devis) ; variables : doigts (configuration figée), noms_doigts. #}
+<ul class="detail-ongles">
+    {% for cle, doigt in doigts %}
+        <li class="detail-ongles__item">
+            <span class="detail-ongles__doigt">{{ noms_doigts[cle] ?? cle }}</span>
+            <span class="detail-ongles__choix">taille {{ doigt.taille }} <span class="detail-ongles__taille">· {{ doigt.largeur|number_format(1, ',') }} mm</span></span>
+        </li>
+    {% endfor %}
+</ul>

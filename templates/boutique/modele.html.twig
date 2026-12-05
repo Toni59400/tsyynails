@@ -1,0 +1,112 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Press-on {{ modele.nom }} · {{ modele.prixCentimes|euros }} · {{ salon.nom }}{% endblock %}
+{% block description %}{{ modele.accroche }} Kit de 10 press-on faits main à vos tailles, {{ modele.prixCentimes|euros }}.{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not ouverte %}<meta name="robots" content="noindex">{% endif %}
+    <meta property="product:price:amount" content="{{ (modele.prixCentimes / 100)|number_format(2, '.', '') }}">
+    <meta property="product:price:currency" content="EUR">
+    <meta property="product:availability" content="in stock">
+    <meta property="product:condition" content="new">
+    <meta property="product:retailer_item_id" content="{{ modele.sku }}">
+{% endblock %}
+
+{% block og_type %}product{% endblock %}
+{% block image_partage %}{{ absolute_url(asset('uploads/modeles/' ~ modele.photo)) }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_modele(modele) }}</script>
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page boutique">
+        {{ include('site/_fil_ariane.html.twig', {etapes: {'Accueil': path('app_accueil'), 'Press-on': path('app_boutique'), (modele.nom): path('app_boutique_modele', {slug: modele.slug})}}) }}
+        {% if not ouverte %}
+            <p class="alerte alerte--info" role="note">Boutique fermée au public : vous la voyez parce que vous êtes connectée en administratrice.</p>
+        {% endif %}
+
+        <div class="fiche-modele">
+            <div class="fiche-modele__photos">
+                {% for photo in modele.photos %}
+                    <img class="fiche-modele__photo" src="{{ asset('uploads/modeles/' ~ photo) }}"
+                         alt="{{ loop.first ? modele.textePhoto : 'Press-on ' ~ modele.nom ~ ', autre vue' }}"
+                         width="800" height="800"{% if not loop.first %} loading="lazy"{% endif %} decoding="async">
+                {% endfor %}
+            </div>
+
+            <div class="fiche-modele__infos">
+                <p class="boutique__surtitre">Press-on faits main</p>
+                <h1>{{ modele.nom }}</h1>
+                <p class="boutique__chapo">{{ modele.accroche }}</p>
+                <p class="fiche-modele__prix"><strong>{{ modele.prixCentimes|euros }}</strong> le kit complet de 10 press-on</p>
+
+                <dl class="fiche-modele__caracteristiques">
+                    {% if modele.forme %}<div><dt>Forme</dt><dd>{{ modele.forme }}</dd></div>{% endif %}
+                    {% if modele.longueur %}<div><dt>Longueur</dt><dd>{{ modele.longueur }}</dd></div>{% endif %}
+                    {% if modele.couleurs %}<div><dt>Couleurs</dt><dd>{{ modele.couleurs }}</dd></div>{% endif %}
+                    {% if modele.style %}<div><dt>Style</dt><dd>{{ modele.style }}</dd></div>{% endif %}
+                    <div><dt>Tailles</dt><dd>À vos mesures, prises à l'écran à l'étape suivante</dd></div>
+                    <div><dt>Fabrication</dt><dd>À la main, en {{ delai_jours }} jours environ</dd></div>
+                </dl>
+
+                <p><a class="bouton" href="{{ path('app_boutique_modele_commander', {slug: modele.slug}) }}" rel="nofollow">Commander : mes tailles</a></p>
+                <p class="page__note">Envie d'une autre couleur ou d'une autre forme ? <a href="{{ path('app_boutique_devis') }}">Demandez-moi une variante</a>.</p>
+            </div>
+        </div>
+
+        {% if modele.description %}
+            <section class="boutique__bloc" aria-labelledby="titre-description">
+                <h2 id="titre-description">Le modèle</h2>
+                {% for paragraphe in modele.description|split("\n")|filter(p => p|trim) %}
+                    <p>{{ paragraphe }}</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        <section class="boutique__bloc" aria-labelledby="titre-kit">
+            <h2 id="titre-kit">Dans le kit</h2>
+            {{ include('boutique/_contenu_kit.html.twig') }}
+            {% if pads.actif or kit_pose.actif %}
+                <p class="page__note">
+                    En plus si besoin, au récapitulatif :
+                    {% if pads.actif %}{{ pads.nom|lower }} ({{ pads.prixCentimes|euros }}){% endif %}
+                    {%- if pads.actif and kit_pose.actif %}, {% endif %}
+                    {% if kit_pose.actif %}{{ kit_pose.nom|lower }} ({{ kit_pose.prixCentimes|euros }}){% endif %}.
+                </p>
+            {% endif %}
+        </section>
+
+        <section class="boutique__bloc" aria-labelledby="titre-livraison">
+            <h2 id="titre-livraison">Livraison</h2>
+            <p>{{ include('boutique/_livraisons.html.twig') }}</p>
+        </section>
+
+        <section class="boutique__bloc" aria-labelledby="titre-bon">
+            <h2 id="titre-bon">Bon à savoir</h2>
+            {{ include('boutique/_bon_a_savoir.html.twig') }}
+        </section>
+
+        {% if autres is not empty %}
+            <section class="boutique__section" aria-labelledby="titre-autres">
+                <h2 id="titre-autres">Dans la collection</h2>
+                <ul class="grille-modeles" role="list">
+                    {% for autre in autres %}
+                        <li>{{ include('boutique/_carte_modele.html.twig', {modele: autre}) }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <div class="boutique__navigation">
+            {{ include('boutique/_retour.html.twig', {url: path('app_boutique') ~ '#collection', libelle: 'Retour à la collection'}) }}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Expédition des press-on (Sendcloud){% endblock %}
+
+{% block main %}
+    <section class="tdb-carte reglages">
+        <h2 class="h5">Mode actuel</h2>
+        {% if mode == 'sendcloud' %}
+            <p class="alert alert-success">Sendcloud est configuré : les étiquettes et les points relais fonctionnent.</p>
+        {% elseif mode == 'simulation' %}
+            <p class="alert alert-warning">Simulation (développement, sans clés Sendcloud) : étiquettes et points relais fictifs.</p>
+        {% else %}
+            <div class="alert alert-warning">
+                <p><strong>Sendcloud n'est pas configuré.</strong> Le point relais n'est pas proposé ; pour le domicile, vous saisissez le suivi à la main.</p>
+                <ol class="mb-0">
+                    <li>Créez un compte sur sendcloud.fr (la formule gratuite suffit pour démarrer : vous payez chaque étiquette) et activez Mondial Relay et Colissimo dans « Transporteurs ».</li>
+                    <li>Renseignez votre adresse d'expédition dans Sendcloud.</li>
+                    <li>Paramètres → Intégrations → « Sendcloud API » : créez l'intégration, copiez la clé publique et la clé secrète.</li>
+                    <li>Ajoutez-les dans le fichier <code>.env.local</code> du serveur : <code>SENDCLOUD_PUBLIC_KEY</code> et <code>SENDCLOUD_SECRET_KEY</code>.</li>
+                </ol>
+            </div>
+        {% endif %}
+        {% if erreur %}<p class="alert alert-danger">{{ erreur }}</p>{% endif %}
+    </section>
+
+    <section class="tdb-carte reglages mt-4">
+        <h2 class="h5">Options de transport à utiliser</h2>
+        <p class="tdb-aide">
+            Copiez le code de l'option choisie dans <a href="{{ path('admin_article_boutique_index') }}">Articles et tarifs</a>,
+            champ « Option de transport Sendcloud » du point relais (une option Mondial Relay « point relais ») et du domicile (Colissimo par exemple).
+            Prix indicatifs pour un colis du poids réglé, vers Paris.
+        </p>
+        <h3 class="h6">Réglage actuel</h3>
+        <ul>
+            {% for article in livraisons %}
+                <li>{{ article.nom }} : {% if article.codeTransport %}<code>{{ article.codeTransport }}</code>{% else %}<em>aucune option</em>{% endif %}{% if not article.actif %} (non proposé){% endif %}</li>
+            {% endfor %}
+        </ul>
+        {% if options is not empty %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead><tr><th scope="col">Transporteur</th><th scope="col">Option</th><th scope="col">Prix</th><th scope="col">Code</th></tr></thead>
+                    <tbody>
+                        {% for option in options %}
+                            <tr>
+                                <td>{{ option.transporteur }}</td>
+                                <td>{{ option.nom }}</td>
+                                <td>{{ option.prix ?? '—' }}</td>
+                                <td><input class="form-control form-control-sm" readonly value="{{ option.code }}" data-copier aria-label="Code de l'option {{ option.nom }}"></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="tdb-carte reglages mt-4">
+        <h2 class="h5">Suivi automatique des livraisons</h2>
+        <p class="tdb-aide">
+            Dans Sendcloud, Paramètres → Intégrations → votre intégration API : cochez « Webhook » et indiquez cette adresse.
+            Sans webhook, la tâche horaire vérifie quand même les colis en route.
+        </p>
+        <input class="form-control" readonly value="{{ url_webhook }}" data-copier aria-label="Adresse du webhook">
+    </section>
+{% endblock %}

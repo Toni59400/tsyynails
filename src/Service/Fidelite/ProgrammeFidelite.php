@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Fidelite;
 
 use App\Entity\Client;
+use App\Entity\Commande;
 use App\Entity\MouvementPoints;
 use App\Entity\Parametre;
 use App\Entity\RecompenseFidelite;
@@ -153,6 +154,23 @@ final class ProgrammeFidelite
         if ($points > 0) {
             $this->entityManager->persist(new MouvementPoints($reservation->getClient(), $points, MotifMouvementPoints::VISITE, $reservation, $auteur));
         }
+
+        return $points;
+    }
+
+    /**
+     * Commande de press-on expédiée ou prête au salon : points sur le montant des articles (hors livraison),
+     * une seule fois par commande, seulement si la cliente était connectée en commandant.
+     */
+    public function crediterAchat(Commande $commande): int
+    {
+        $client = $commande->getClient();
+        $points = $this->pointsPour($commande->getSousTotalCentimes());
+        if (null === $client || $points <= 0 || null !== $this->mouvements->findOneBy(['commande' => $commande, 'motif' => MotifMouvementPoints::ACHAT])) {
+            return 0;
+        }
+
+        $this->entityManager->persist(new MouvementPoints($client, $points, MotifMouvementPoints::ACHAT, null, null, 'Commande '.$commande->getReference(), $commande));
 
         return $points;
     }

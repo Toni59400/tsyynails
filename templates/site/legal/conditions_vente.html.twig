@@ -1,0 +1,124 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Conditions de vente · {{ salon.nom }}{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page page--texte">
+        <h1>Conditions générales de vente</h1>
+        <p class="page__note">Boutique de press-on sur mesure, applicables aux commandes passées sur ce site.</p>
+
+        <h2>Vendeuse</h2>
+        <p>
+            {{ salon.responsable_publication }}, {{ salon.statut_juridique|lower }}, sous le nom commercial {{ salon.nom }},
+            {{ salon.adresse }}, {{ salon.code_postal }} {{ salon.ville }}. SIRET {{ salon.siret }}.
+            Contact : <a href="mailto:{{ salon.email }}">{{ salon.email }}</a>, <a href="tel:{{ salon.telephone }}">{{ salon.telephone|telephone }}</a>.
+        </p>
+
+        <h2>Produits</h2>
+        <p>
+            Kits de press-on (faux ongles amovibles) fabriqués à la main, à l'unité, selon la taille et le design choisis par la cliente
+            pour chacun des dix ongles. Le kit comprend dix press-on, des pastilles adhésives, un mini kit de pose et une boîte de rangement.
+            Des sachets de pastilles et des kits de pose peuvent être ajoutés.
+        </p>
+        <p>
+            L'aperçu à l'écran est une représentation : les couleurs peuvent légèrement varier selon l'écran, et chaque pièce étant
+            réalisée à la main, de petites différences avec l'aperçu sont normales. Les tailles sont choisies par la cliente à l'aide
+            du guide en ligne ; une capsule un peu large s'ajuste à la lime.
+        </p>
+
+        <h2>Prix</h2>
+        <p>
+            Les prix sont indiqués en euros, toutes taxes comprises. Le kit est proposé à partir de {{ pack.prixCentimes|euros }} ;
+            certaines options (formes, longueurs, nail arts, motifs) ajoutent un supplément par ongle, affiché avant le choix.
+            Le prix total, livraison comprise, est récapitulé avant le paiement.
+        </p>
+        <ul>
+            {% for choix in modes %}
+                <li>{{ choix.mode.libelle }} : {{ choix.prix == 0 ? 'gratuit' : choix.prix|euros }}</li>
+            {% endfor %}
+            {% if franco > 0 %}<li>Livraison offerte dès {{ franco|euros }} d'achat (hors retrait au salon, déjà gratuit).</li>{% endif %}
+        </ul>
+
+        <h2>Commande et paiement</h2>
+        <p>
+            La commande est passée en ligne : tailles, création, récapitulatif, coordonnées, acceptation des présentes conditions,
+            puis paiement par carte bancaire (paiement sécurisé par Stripe). La vente est conclue au paiement, débité immédiatement ;
+            une confirmation est envoyée par email. Une commande non payée sous 24 heures est annulée.
+        </p>
+
+        <h2>Fabrication et livraison</h2>
+        <p>
+            Les press-on sont fabriqués après le paiement, dans un délai indicatif de {{ delai_jours }} jours.
+            Le colis est ensuite remis au transporteur ; un lien de suivi est envoyé par email.
+            En retrait au salon, un email prévient que le kit est prêt ; il se retire pendant les horaires d'ouverture.
+            Livraison en France métropolitaine.
+        </p>
+        <p>
+            Sauf autre date convenue, le kit est livré au plus tard 30 jours après la commande. À défaut, la cliente peut
+            demander par écrit la livraison dans un délai raisonnable, puis, faute de livraison, annuler la commande et être
+            remboursée sous 14 jours (articles L216-1 et L216-6 du Code de la consommation).
+            Le colis est sous la responsabilité de la vendeuse jusqu'à sa remise à la cliente ou à son point relais.
+            Un colis abîmé ou incomplet ? Merci de le signaler par email, avec une photo, dès la réception.
+        </p>
+
+        <h2 id="retractation">Droit de rétractation</h2>
+        <p>
+            Les press-on étant <strong>confectionnés selon les choix de la cliente et nettement personnalisés</strong>,
+            ils ne bénéficient pas du droit de rétractation (article L221-28, 3°, du Code de la consommation).
+            La cliente le reconnaît expressément en cochant la case prévue avant le paiement.
+        </p>
+        <p>
+            Les compléments non personnalisés (sachets de pastilles et kits de pose ajoutés) peuvent être retournés dans les
+            14 jours suivant leur réception, en signalant le retour par email ; pour des raisons d'hygiène, seuls les articles
+            non descellés sont repris (article L221-28, 5°). Les frais de retour restent à la charge de la cliente ; le remboursement
+            intervient sous 14 jours après réception du retour.
+        </p>
+
+        <h2>Garanties légales</h2>
+        <p>
+            Tous les produits bénéficient de la <strong>garantie légale de conformité</strong> (articles L217-3 et suivants du
+            Code de la consommation) et de la garantie des vices cachés (articles 1641 et suivants du Code civil).
+        </p>
+        <div class="alerte alerte--info">
+            <p>
+                Le consommateur dispose d'un délai de deux ans à compter de la délivrance du bien pour obtenir la mise en œuvre de la
+                garantie légale de conformité en cas d'apparition d'un défaut de conformité. Durant ce délai, il n'est tenu d'établir
+                que l'existence du défaut de conformité et non la date d'apparition de celui-ci.
+            </p>
+            <p>
+                La garantie légale de conformité emporte obligation pour le professionnel de fournir toutes les mises à jour nécessaires
+                au maintien de la conformité du bien. Elle donne au consommateur droit à la réparation ou au remplacement du bien sans
+                frais, dans un délai de trente jours suivant sa demande ; à défaut, ou si le défaut est grave, à une réduction du prix
+                ou à la résolution du contrat avec remboursement intégral contre restitution du bien.
+            </p>
+            <p>
+                Le consommateur peut également obtenir la garantie des vices cachés (articles 1641 à 1649 du Code civil), dans un délai
+                de deux ans à compter de la découverte du défaut, et choisir entre la résolution de la vente ou une réduction du prix.
+            </p>
+        </div>
+        <p>
+            Une erreur de fabrication (taille différente de celle commandée, design non conforme) : le kit est refait ou remboursé.
+            Une taille choisie par la cliente qui ne lui convient pas ne constitue pas un défaut de conformité.
+        </p>
+
+        <h2>Réclamations et médiation</h2>
+        <p>
+            Pour toute réclamation : <a href="mailto:{{ salon.email }}">{{ salon.email }}</a>. En cas de litige non résolu,
+            la cliente peut recourir gratuitement au médiateur de la consommation
+            {%- if salon.mediateur %} : {{ salon.mediateur }}{% if salon.mediateur_site %} (<a href="{{ salon.mediateur_site }}" rel="noopener">{{ salon.mediateur_site|replace({'https://': ''}) }}</a>){% endif %}{% endif %},
+            après avoir adressé une réclamation écrite restée sans réponse satisfaisante.
+        </p>
+        {% if not salon.mediateur and is_granted('ROLE_ADMIN') %}
+            <p class="alerte alerte--erreur" role="note">
+                Visible par vous seule : le médiateur de la consommation n'est pas renseigné (paramètres mediateur et mediateur_site
+                de config/services.yaml). Il est obligatoire avant d'ouvrir la boutique.
+            </p>
+        {% endif %}
+
+        <h2>Données personnelles</h2>
+        <p>Voir la <a href="{{ path('app_confidentialite') }}">politique de confidentialité</a>.</p>
+
+        <h2>Droit applicable</h2>
+        <p>Les présentes conditions sont soumises au droit français.</p>
+    </div>
+{% endblock %}

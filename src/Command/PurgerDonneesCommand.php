@@ -7,9 +7,12 @@ namespace App\Command;
 use App\Entity\Client;
 use App\Enum\StatutReservation;
 use App\Repository\ClientRepository;
+use App\Repository\CommandeRepository;
+use App\Repository\DemandeDevisRepository;
 use App\Repository\ReservationRepository;
 use App\Repository\RetourClienteRepository;
 use App\Repository\UserRepository;
+use App\Service\Boutique\DemandesDevis;
 use App\Service\Compte\NotificationsCompte;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -26,7 +29,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *   compte supprimé ; les réservations restent pour la comptabilité, sans identité ;
  * - compte en ligne : email d'avertissement 30 jours avant ;
  * - compte jamais confirmé : supprimé après 30 jours ;
- * - réponses au questionnaire de satisfaction : supprimées après 3 ans.
+ * - réponses au questionnaire de satisfaction : supprimées après 3 ans ;
+ * - commandes de press-on : identité et adresse effacées 3 ans après la livraison (30 jours si jamais payées) ;
+ * - demandes de devis press-on (photos d'inspiration) : supprimées 6 mois après l'envoi sans commande,
+ *   anonymisées (photos supprimées) 3 ans après la commande sinon.
  * Idempotente ; jamais de suppression si un rendez-vous est encore à venir.
  */
 #[AsCommand(name: 'app:rgpd:purger', description: 'Anonymise les fiches et supprime les comptes inactifs (durées de conservation RGPD)')]
@@ -35,12 +41,17 @@ final class PurgerDonneesCommand extends Command
     public const INACTIVITE = '-3 years';
     public const PREAVIS_JOURS = 30;
     public const COMPTE_NON_CONFIRME = '-30 days';
+    public const COMMANDE_ABANDONNEE = '-30 days';
+    public const DEVIS_NON_COMMANDE = '-6 months';
 
     public function __construct(
         private readonly ClientRepository $clientes,
         private readonly UserRepository $users,
         private readonly ReservationRepository $reservations,
         private readonly RetourClienteRepository $retours,
+        private readonly CommandeRepository $commandes,
+        private readonly DemandeDevisRepository $demandesDevis,
+        private readonly DemandesDevis $devis,
         private readonly NotificationsCompte $notifications,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
@@ -55,7 +66,8 @@ final class PurgerDonneesCommand extends Command
         $limite = $maintenant->modify(self::INACTIVITE);
         $limiteAvertissement = $limite->modify(\sprintf('+%d days', self::PREAVIS_JOURS));
         $dernieresReservations = $this->reservations->dernieresDemandesParClient();
-        $compteurs = ['anonymisees' => 0, 'avertissements' => 0, 'comptes_non_confirmes' => 0, 'comptes_sans_fiche' => 0, 'questionnaires' => 0];
+        $dernieresCommandes = $this->commandes->dernieresCommandesParClient();
+        $compteurs = ['anonymisees' => 0, 'avertissements' => 0, 'comptes_non_confirmes' => 0, 'comptes_sans_fiche' => 0, 'questionnaires' => 0, 'commandes' => 0, 'devis_supprimes' => 0, 'devis_anonymises' => 0];
 
         // 1. Fiches (et leur compte) sans activité depuis 3 ans
         foreach ($this->clientes->findBy(['anonymiseAt' => null]) as $client) {
@@ -64,6 +76,7 @@ final class PurgerDonneesCommand extends Command
                 $client->getCreatedAt(),
                 $client->getDerniereVisiteAt(),
                 $dernieresReservations[(int) $client->getId()] ?? null,
+                $dernieresCommandes[(int) $client->getId()] ?? null,
                 $user?->getDerniereConnexionAt(),
             ]));
 
@@ -101,10 +114,29 @@ final class PurgerDonneesCommand extends Command
         // 3. Réponses au questionnaire de satisfaction de plus de 3 ans
         $compteurs['questionnaires'] = $this->retours->supprimerAvant($limite);
 
+        // 4. Commandes de press-on : identité et adresse effacées 3 ans après la fin de la commande,
+        //    30 jours après un paiement abandonné ; montants et contenu restent (comptabilité).
+        foreach ([...$this->commandes->findAAnonymiser($limite), ...$this->commandes->findAbandonneesAvant($maintenant->modify(self::COMMANDE_ABANDONNEE))] as $commande) {
+            $commande->anonymiser($maintenant);
+            ++$compteurs['commandes'];
+        }
+        $this->entityManager->flush();
+
+        // 5. Demandes de devis : sans commande, supprimées (avec les photos) après 6 mois ; commandées, anonymisées avec la commande.
+        foreach ($this->demandesDevis->findNonCommandeesAvant($maintenant->modify(self::DEVIS_NON_COMMANDE)) as $demande) {
+            $this->devis->supprimer($demande);
+            ++$compteurs['devis_supprimes'];
+        }
+        foreach ($this->demandesDevis->findCommandeesAAnonymiser($limite) as $demande) {
+            $this->devis->anonymiser($demande);
+            ++$compteurs['devis_anonymises'];
+        }
+        $this->entityManager->flush();
+
         // Aucune donnée personnelle dans les journaux : uniquement des nombres.
         $this->logger->notice('Purge RGPD terminée.', $compteurs);
         (new SymfonyStyle($input, $output))->success(\sprintf(
-            '%d fiche(s) anonymisée(s), %d avertissement(s), %d compte(s) non confirmé(s), %d compte(s) sans fiche et %d réponse(s) au questionnaire supprimé(s).',
+            '%d fiche(s) anonymisée(s), %d avertissement(s), %d compte(s) non confirmé(s), %d compte(s) sans fiche, %d réponse(s) au questionnaire supprimée(s), %d commande(s) anonymisée(s), %d demande(s) de devis supprimée(s) et %d anonymisée(s).',
             ...array_values($compteurs),
         ));
 

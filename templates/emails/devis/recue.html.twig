@@ -1,0 +1,7 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ demande.prenom }},</p>
+    <p>Merci pour votre demande de press-on <strong>{{ demande.reference }}</strong> ! Je regarde votre inspiration et je vous réponds par email : si la création est réalisable, je vous indique son prix et un lien pour commander.</p>
+    <p style="font-size:14px;color:#6f625e;">Une précision à ajouter ? Répondez simplement à cet email.</p>
+    {{ include('emails/devis/_bouton.html.twig', {lien: url('app_boutique_devis_suivi', {jeton: demande.jeton}), libelle: 'Voir ma demande'}) }}
+{% endblock %}

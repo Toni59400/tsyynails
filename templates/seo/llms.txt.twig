@@ -30,6 +30,21 @@
 
 {% endfor %}
 {% endif %}
+{% if boutique_ouverte() %}
+## Press-on faits main (vente en ligne)
+
+{{ salon.nom }} fabrique à la main des press-on (faux ongles amovibles) aux tailles exactes de chaque cliente, mesurées à l'écran en taille réelle (étalonnage avec une carte au format carte bancaire). Chaque kit contient 10 press-on, des pastilles adhésives (gel pads), un mini kit de pose et une boîte de rangement. Paiement par carte en ligne, sans compte obligatoire. Livraison en France ou retrait au salon à {{ salon.ville }}. Pas de droit de rétractation (article fabriqué sur mesure).
+
+- Collection (modèles prêts à commander) : {{ url('app_boutique') }}#collection
+{% for modele in modeles %}  - [{{ modele.nom }}]({{ url('app_boutique_modele', {slug: modele.slug}) }}) : {{ (modele.prixCentimes / 100)|number_format(modele.prixCentimes % 100 ? 2 : 0, ',', ' ') }} € le kit de 10. {{ modele.accroche }}{% if modele.couleurs %} Couleurs : {{ modele.couleurs }}.{% endif %}
+
+{% endfor %}- [Press-on sur mesure]({{ url('app_boutique_sur_mesure') }}) : forme, longueur, couleur et nail art choisis ongle par ongle sur des mains virtuelles.
+- [Press-on d'après une photo d'inspiration]({{ url('app_boutique_devis') }}) : la cliente envoie 1 à 3 photos, la prothésiste répond par email avec le prix, la commande se fait ensuite en ligne.
+- Livraison : {% for l in livraisons_press_on() %}{{ l.mode.libelle }} {{ l.prix == 0 ? 'gratuit' : (l.prix / 100)|number_format(l.prix % 100 ? 2 : 0, ',', ' ') ~ ' €' }}{{ loop.last ? '.' : ', ' }}{% endfor %}
+
+- Flux produits (Google Merchant Center) : {{ url('app_boutique_flux') }}
+
+{% endif %}
 ## Programme de fidélité
 
 {% set points_euro = points_pour(100) %}
@@ -62,6 +77,8 @@
 - [Infos pratiques et contact]({{ url('app_infos') }})
 - [Questions fréquentes]({{ url('app_faq') }})
 - [Nail art à {{ salon.ville }} : styles, options et tarifs]({{ url('app_nail_art') }})
-{% for slug, article in constant('App\\Controller\\ConseilsController::ARTICLES') %}- [{{ article[0] }}]({{ url('app_conseil', {slug: slug}) }}) : {{ article[1] }}
+{% if boutique_ouverte() %}- [Press-on faits main]({{ url('app_boutique') }}) : modèles de la collection, création ongle par ongle ou d'après une photo d'inspiration ; kits de 10 faux ongles amovibles à vos tailles (prises à l'écran à l'échelle réelle), livrés en France ou à retirer au salon
+{% endif %}{% for slug, article in constant('App\\Controller\\ConseilsController::ARTICLES') %}- [{{ article[0] }}]({{ url('app_conseil', {slug: slug}) }}) : {{ article[1] }}
 {% endfor %}- [Conditions de réservation]({{ url('app_conditions') }})
-{% endautoescape %}
+{% if boutique_ouverte() %}- [Conditions de vente des press-on]({{ url('app_conditions_vente') }})
+{% endif %}{% endautoescape %}

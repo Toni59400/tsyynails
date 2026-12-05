@@ -1,0 +1,105 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Press-on faits main : modèles, sur mesure ou d'après votre photo · {{ salon.nom }}{% endblock %}
+{% block description %}Press-on faits main à vos tailles par {{ salon.nom }} à {{ salon.ville }} : modèles prêts à commander, création ongle par ongle ou reproduction de votre inspiration. Livrés en France ou retirés au salon.{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    {% if not ouverte %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+
+{% block image_partage %}{{ modeles is not empty ? absolute_url(asset('uploads/modeles/' ~ modeles[0].photo)) : image_partage() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="application/ld+json" nonce="{{ csp_nonce('script') }}">{{ donnees_structurees_boutique(modeles, faq, createur) }}</script>
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page boutique">
+        {{ include('site/_fil_ariane.html.twig', {etapes: {'Accueil': path('app_accueil'), 'Press-on': path('app_boutique')}}) }}
+        {% if not ouverte %}
+            <p class="alerte alerte--info" role="note">Boutique fermée au public : vous la voyez parce que vous êtes connectée en administratrice.</p>
+        {% endif %}
+
+        <header class="boutique__entete">
+            <p class="boutique__surtitre">Fait main à {{ salon.ville }}</p>
+            <h1>Press-on faits main, à vos tailles</h1>
+            <p class="boutique__chapo">
+                Des faux ongles amovibles fabriqués un par un, à la taille exacte de chacun de vos ongles :
+                choisissez un modèle de la collection, créez le vôtre ongle par ongle, ou envoyez-moi votre inspiration.
+            </p>
+        </header>
+
+        <nav class="choix-press-on" aria-label="Trois façons de commander">
+            <a class="choix-press-on__carte" href="#collection">
+                <span class="choix-press-on__titre">La collection</span>
+                <span>Des modèles prêts à commander : vous donnez seulement vos tailles.</span>
+                {% if modeles is not empty %}<span class="choix-press-on__prix">dès {{ min(modeles|map(m => m.prixCentimes))|euros }}</span>{% endif %}
+            </a>
+            {% if createur %}
+                <a class="choix-press-on__carte" href="{{ path('app_boutique_sur_mesure') }}">
+                    <span class="choix-press-on__titre">Sur mesure</span>
+                    <span>Créez vos press-on ongle par ongle : forme, longueur, couleur, nail art.</span>
+                    <span class="choix-press-on__prix">dès {{ pack.prixCentimes|euros }}</span>
+                </a>
+            {% endif %}
+            <a class="choix-press-on__carte" href="{{ path('app_boutique_devis') }}">
+                <span class="choix-press-on__titre">D'après votre photo</span>
+                <span>Envoyez votre inspiration : je vous réponds par email avec le prix.</span>
+                <span class="choix-press-on__prix">sur devis</span>
+            </a>
+        </nav>
+
+        <section id="collection" class="boutique__section" aria-labelledby="titre-collection">
+            <h2 id="titre-collection">La collection</h2>
+            {% if modeles is empty %}
+                <p>La collection arrive bientôt. En attendant, {{ createur ? 'créez vos press-on sur mesure ou ' : '' }}envoyez-moi votre inspiration.</p>
+            {% else %}
+                <ul class="grille-modeles" role="list">
+                    {% for modele in modeles %}
+                        <li>{{ include('boutique/_carte_modele.html.twig', {premier_ecran: loop.index <= 2}) }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+
+        <section class="boutique__bloc" aria-labelledby="titre-kit">
+            <h2 id="titre-kit">Dans chaque kit</h2>
+            {{ include('boutique/_contenu_kit.html.twig') }}
+        </section>
+
+        <section class="boutique__bloc" aria-labelledby="titre-etapes">
+            <h2 id="titre-etapes">Comment ça marche</h2>
+            <ol class="boutique__etapes">
+                <li><strong>Choisissez</strong> un modèle, votre création ou votre inspiration.</li>
+                <li>
+                    <strong>Indiquez vos tailles à l'écran.</strong>
+                    Une carte bancaire contre l'écran suffit pour l'étalonner : les capsules s'affichent en taille réelle.
+                </li>
+                <li><strong>Je fabrique vos press-on à la main</strong>, en {{ delai_jours }} jours environ.</li>
+                <li><strong>Réception :</strong> {{ include('boutique/_livraisons.html.twig') }}</li>
+            </ol>
+        </section>
+
+        <section class="boutique__bloc faq-press-on" aria-labelledby="titre-faq">
+            <h2 id="titre-faq">Questions fréquentes sur les press-on</h2>
+            {% for q in faq %}
+                <details class="faq-press-on__question">
+                    <summary>{{ q.question }}</summary>
+                    <p>{{ q.reponse }}</p>
+                </details>
+            {% endfor %}
+        </section>
+
+        <section class="boutique__bloc" aria-labelledby="titre-bon">
+            <h2 id="titre-bon">Bon à savoir</h2>
+            {{ include('boutique/_bon_a_savoir.html.twig') }}
+        </section>
+    </div>
+{% endblock %}

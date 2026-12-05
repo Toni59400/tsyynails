@@ -1,0 +1,18 @@
+{% extends 'emails/_base.html.twig' %}
+{% block contenu %}
+    <p>Bonjour {{ commande.prenom }},</p>
+    <p>Merci pour votre commande ! Le paiement est bien reçu : vos press-on partent en <strong>fabrication</strong>.</p>
+    {{ include('emails/commande/_recap.html.twig') }}
+    <p>
+        {% if commande.modeLivraison.value == 'retrait_salon' %}
+            Je vous préviens par email dès que votre kit est prêt au salon, environ {{ delai_jours }} jours après la commande.
+        {% else %}
+            Votre colis part environ {{ delai_jours }} jours après la commande ; vous recevrez alors un email avec le lien de suivi du transporteur.
+        {% endif %}
+    </p>
+    <p style="font-size:14px;color:#6f625e;">
+        Fabriqués à vos tailles, les press-on ne peuvent être ni repris ni échangés.
+        Une question sur votre création ? Répondez simplement à cet email.
+    </p>
+    {{ include('emails/commande/_lien_suivi.html.twig') }}
+{% endblock %}

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\ArticleBoutique;
 use App\Entity\Parametre;
 use App\Entity\Prestation;
+use App\Entity\User;
+use App\Enum\ModeLivraison;
 use App\Repository\InspirationRepository;
 use App\Repository\ParametreRepository;
 use App\Repository\PhotoRepository;
 use App\Repository\PrestationRepository;
 use App\Repository\QuestionFrequenteRepository;
 use App\Repository\RecompenseFideliteRepository;
+use App\Service\Boutique\TarificationBoutique;
 use App\Service\Reservation\Tarification;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +35,7 @@ final class SiteController extends AbstractController
         private readonly RecompenseFideliteRepository $recompenses,
         private readonly ParametreRepository $parametres,
         private readonly QuestionFrequenteRepository $questions,
+        private readonly TarificationBoutique $boutique,
     ) {
     }
 
@@ -127,6 +132,25 @@ final class SiteController extends AbstractController
     public function confidentialite(): Response
     {
         return $this->render('site/legal/confidentialite.html.twig');
+    }
+
+    /** Conditions générales de vente de la boutique de press-on (invisibles tant que la boutique est fermée). */
+    #[Route('/conditions-de-vente', name: 'app_conditions_vente', methods: ['GET'])]
+    public function conditionsVente(): Response
+    {
+        if (!$this->boutique->boutiqueOuverte() && !$this->isGranted(User::ROLE_ADMIN)) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('site/legal/conditions_vente.html.twig', [
+            'pack' => $this->boutique->article(ArticleBoutique::PACK),
+            'modes' => array_map(fn (ModeLivraison $mode): array => [
+                'mode' => $mode,
+                'prix' => $this->boutique->article($mode->codeArticle())->getPrixCentimes(),
+            ], $this->boutique->modesLivraison()),
+            'franco' => $this->boutique->francoCentimes(),
+            'delai_jours' => $this->parametres->valeur(Parametre::BOUTIQUE_DELAI_FABRICATION_JOURS),
+        ]);
     }
 
     #[Route('/conditions-de-reservation', name: 'app_conditions', methods: ['GET'])]

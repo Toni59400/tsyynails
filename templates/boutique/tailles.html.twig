@@ -1,0 +1,134 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Vos tailles · Press-on · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% macro ligne(doigt, libelle, main, tailles, choisie) %}
+    <div class="taille-ligne" data-taille-ongles-target="ligne">
+        <div class="taille-ligne__choix">
+            <label class="taille-ligne__libelle" for="taille-{{ doigt }}">
+                {{ libelle }}<span data-libelle-main> · main {{ main }}</span>
+            </label>
+            <div class="taille-ligne__commandes">
+                <button type="button" class="bouton-rond" data-js data-action="taille-ongles#pas" data-taille-ongles-sens-param="-1"
+                        aria-label="{{ libelle }} : taille plus large">+</button>
+                <select id="taille-{{ doigt }}" name="tailles[{{ doigt }}]"{% if main == 'gauche' %} required{% endif %} data-action="taille-ongles#changer">
+                    <option value="">Taille…</option>
+                    {% for numero, largeur in tailles %}
+                        <option value="{{ numero }}"{% if choisie is not null and choisie == numero %} selected{% endif %}>
+                            Taille {{ numero }} · {{ largeur|number_format(1, ',') }} mm
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="button" class="bouton-rond" data-js data-action="taille-ongles#pas" data-taille-ongles-sens-param="1"
+                        aria-label="{{ libelle }} : taille plus étroite">−</button>
+            </div>
+            <div class="taille-ligne__mesure" data-champ-mesure hidden>
+                <label for="mesure-{{ doigt }}">Largeur mesurée (mm)</label>
+                <input id="mesure-{{ doigt }}" type="text" inputmode="decimal" autocomplete="off" size="5"
+                       data-taille-ongles-target="mesure" data-action="input->taille-ongles#mesurer">
+            </div>
+        </div>
+        <div class="taille-ligne__dessin" data-js>
+            <div class="taille-ligne__capsule" data-taille-ongles-target="dessin"></div>
+            <p class="taille-ligne__legende" data-legende aria-live="polite"></p>
+        </div>
+    </div>
+{% endmacro %}
+
+{% block contenu %}
+    <div class="conteneur page boutique">
+        {{ include('boutique/_retour.html.twig', retour) }}
+        {{ include('boutique/_etapes.html.twig', {etape: 1, creation: produit is null}) }}
+        <h1>Vos tailles d'ongles</h1>
+        {% if produit %}
+            {{ include('boutique/_produit.html.twig') }}
+            <p>Je fabrique ce kit à vos tailles exactes : indiquez la taille de chacun de vos ongles.</p>
+        {% endif %}
+
+        {% if erreur %}
+            <div class="alerte alerte--erreur" role="alert">{{ erreur }}</div>
+        {% endif %}
+
+        <div class="guide-tailles" data-controller="taille-ongles"
+             data-taille-ongles-tailles-value="{{ tailles|json_encode(constant('JSON_FORCE_OBJECT')) }}">
+
+            <section class="guide-tailles__etalonnage" data-taille-ongles-target="etalonnage" aria-labelledby="titre-etalonnage">
+                <h2 id="titre-etalonnage">1. Réglez votre écran à la taille réelle</h2>
+                <p>
+                    Posez une carte au format carte bancaire (carte de fidélité, carte Vitale…) contre l'écran, dans le coin du cadre,
+                    puis ajustez le cadre jusqu'à ce qu'il fasse <strong>exactement</strong> la taille de la carte.
+                </p>
+                <p class="page__note">Ce réglage est gardé sur cet appareil : vous n'aurez pas à le refaire. Gardez le même zoom pendant toute la création.</p>
+
+                <div class="carte-etalon" data-taille-ongles-target="carte" aria-hidden="true">
+                    <span class="carte-etalon__puce"></span>
+                </div>
+
+                <div class="guide-tailles__reglage">
+                    <button type="button" class="bouton-rond" data-action="taille-ongles#affiner" data-taille-ongles-pas-param="-0.02" aria-label="Cadre plus petit">−</button>
+                    <label class="visuellement-cache" for="curseur-echelle">Taille du cadre</label>
+                    <input id="curseur-echelle" type="range" min="1.5" max="12" step="0.01" data-taille-ongles-target="curseur" data-action="input->taille-ongles#ajuster">
+                    <button type="button" class="bouton-rond" data-action="taille-ongles#affiner" data-taille-ongles-pas-param="0.02" aria-label="Cadre plus grand">+</button>
+                </div>
+                <p>
+                    Vérification : cette règle mesure 2 cm.
+                    <span class="regle-2cm" data-taille-ongles-target="echelle" aria-hidden="true"></span>
+                </p>
+                <button type="button" class="bouton bouton--secondaire" data-action="taille-ongles#valider">Le cadre a la taille de ma carte</button>
+            </section>
+
+            <form method="post" class="guide-tailles__guide" data-taille-ongles-target="guide">
+                <h2>2. Choisissez la taille de chaque ongle</h2>
+                <p class="guide-tailles__consigne" data-js>
+                    Posez votre doigt à plat sur le dessin de la capsule : elle doit couvrir votre ongle <strong>d'un bord à l'autre</strong>,
+                    sans dépasser sur la peau. Entre deux tailles, prenez la plus large : elle s'affine à la lime.
+                </p>
+                <noscript>
+                    <p class="alerte alerte--info">Sans JavaScript, les capsules ne peuvent pas être dessinées à l'échelle : choisissez vos tailles si vous les connaissez, ou activez JavaScript.</p>
+                </noscript>
+
+                <div class="guide-tailles__options">
+                    <div class="champ champ--case">
+                        <input type="checkbox" id="mains-differentes" name="mains_differentes" value="1"{% if mains_differentes %} checked{% endif %}
+                               data-taille-ongles-target="differentes" data-action="taille-ongles#basculerMains">
+                        <label for="mains-differentes">Mes deux mains ont des tailles différentes (10 tailles)</label>
+                    </div>
+                    <div class="champ champ--case" data-js>
+                        <input type="checkbox" id="mode-mesure" data-taille-ongles-target="modeMesure" data-action="taille-ongles#basculerMesure">
+                        <label for="mode-mesure">J'ai mesuré mes ongles au mètre ruban (en mm, au plus large)</label>
+                    </div>
+                </div>
+
+                <fieldset class="guide-tailles__main">
+                    <legend><span data-libelle-main>Main gauche</span><span class="visuellement-cache"> Tailles</span></legend>
+                    {% for numero, nom in doigts %}
+                        {{ _self.ligne('g' ~ numero, nom, 'gauche', tailles, choisies['g' ~ numero] ?? null) }}
+                    {% endfor %}
+                </fieldset>
+
+                <fieldset class="guide-tailles__main" data-taille-ongles-target="mainDroite">
+                    <legend>Main droite <span class="page__note">(seulement si elle diffère de la gauche)</span></legend>
+                    {% for numero, nom in doigts %}
+                        {{ _self.ligne('d' ~ numero, nom, 'droite', tailles, choisies['d' ~ numero] ?? null) }}
+                    {% endfor %}
+                </fieldset>
+
+                <input type="hidden" name="_token" value="{{ csrf_token('boutique_tailles') }}">
+                <div class="boutique__navigation">
+                    {{ include('boutique/_retour.html.twig', retour) }}
+                    <button type="submit" class="bouton">{{ produit ? 'Continuer vers le récapitulatif' : 'Continuer vers la création' }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

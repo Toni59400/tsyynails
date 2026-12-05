@@ -1,0 +1,62 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block title %}Paiement · Press-on · {{ salon.nom }}{% endblock %}
+
+{% block meta %}
+    {{ parent() }}
+    <meta name="robots" content="noindex">
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/pages/boutique.css') }}">
+{% endblock %}
+
+{% block contenu %}
+    <div class="conteneur page boutique">
+        {{ include('boutique/_retour.html.twig', {url: path('app_boutique_recapitulatif'), libelle: 'Retour au récapitulatif'}) }}
+        {{ include('boutique/_etapes.html.twig', {etape: 4, creation: parcours.aUneEtapeCreation}) }}
+        <h1>Paiement de {{ commande.totalCentimes|euros }}</h1>
+
+        <div class="tunnel-colonnes">
+            {{ include('boutique/_lignes.html.twig') }}
+
+            <div class="formulaire">
+                <p class="formulaire__note">
+                    Le paiement lance la fabrication de vos press-on. Vous recevez la confirmation par email.
+                </p>
+
+                {% if simulation %}
+                    <div class="alerte alerte--erreur" role="note">
+                        <strong>Mode simulation</strong> (développement, aucune clé Stripe) : aucune carte n'est demandée.
+                    </div>
+                    <form method="post" action="{{ path('app_boutique_simuler', {jeton: commande.jetonSuivi}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('simuler_commande_' ~ commande.jetonSuivi) }}">
+                        <button type="submit" class="bouton">Simuler le paiement</button>
+                    </form>
+                {% else %}
+                    <form data-controller="stripe-payment"
+                          data-stripe-payment-cle-publique-value="{{ cle_publique }}"
+                          data-stripe-payment-secret-client-value="{{ secret_client }}"
+                          data-stripe-payment-url-retour-value="{{ url('app_boutique_suivi', {jeton: commande.jetonSuivi}) }}"
+                          data-action="stripe-payment#payer">
+                        <div data-stripe-payment-target="portefeuille" class="paiement__portefeuille"></div>
+                        <p data-stripe-payment-target="separation" class="paiement__separation" hidden><span>ou par carte</span></p>
+                        <div data-stripe-payment-target="element" class="paiement__element">
+                            <p class="champ__aide">Chargement du formulaire de paiement sécurisé…</p>
+                        </div>
+                        <div data-stripe-payment-target="erreur" class="alerte alerte--erreur" role="alert" hidden></div>
+                        <button type="submit" class="bouton" data-stripe-payment-target="bouton" disabled>
+                            Payer {{ commande.totalCentimes|euros }}
+                        </button>
+                        <p class="formulaire__note">Paiement sécurisé par Stripe : vos données de carte ne transitent jamais par ce site.</p>
+                    </form>
+                {% endif %}
+                <p class="page__note">
+                    Votre commande est gardée 24 heures en attente de paiement.
+                    Pour changer la livraison ou les compléments, revenez au récapitulatif : une nouvelle commande remplacera celle-ci.
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
