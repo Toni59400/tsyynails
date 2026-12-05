@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\ArticleBoutique;
 use App\Entity\Parametre;
+use App\Entity\Photo;
 use App\Entity\Prestation;
 use App\Entity\User;
 use App\Enum\ModeLivraison;
@@ -16,6 +17,7 @@ use App\Repository\PrestationRepository;
 use App\Repository\QuestionFrequenteRepository;
 use App\Repository\RecompenseFideliteRepository;
 use App\Service\Boutique\TarificationBoutique;
+use App\Service\Media\Vignettes;
 use App\Service\Reservation\Tarification;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +29,10 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class SiteController extends AbstractController
 {
+    /** Tuiles du mur de l'accueil : multiple de 6 (colonnes sur ordinateur) et de 4 (téléphone). */
+    public const MUR_TUILES = 24;
+    public const MUR_MINIMUM = 8;
+
     public function __construct(
         private readonly PrestationRepository $prestations,
         private readonly PhotoRepository $photos,
@@ -36,6 +42,7 @@ final class SiteController extends AbstractController
         private readonly ParametreRepository $parametres,
         private readonly QuestionFrequenteRepository $questions,
         private readonly TarificationBoutique $boutique,
+        private readonly Vignettes $vignettes,
     ) {
     }
 
@@ -45,8 +52,33 @@ final class SiteController extends AbstractController
         return $this->render('site/accueil.html.twig', [
             'prestations' => $this->prestations->findActives(3),
             'photos' => $this->photos->findPubliees(6),
+            'mur' => $this->mur(),
+            'annulation_heures' => $this->parametres->valeur(Parametre::ANNULATION_GRATUITE_HEURES),
             'inspirations' => $this->inspirations->findPublieesAvecPhotos(),
         ]);
+    }
+
+    /**
+     * Réalisations du mur 3D de l'accueil : les photos mises en avant (ordre de la galerie) qui ont leur miniature.
+     * Complété en boucle jusqu'à MUR_TUILES pour remplir le mur ; vide (en-tête classique) s'il y a trop peu de photos.
+     *
+     * @return list<Photo>
+     */
+    private function mur(): array
+    {
+        $photos = array_values(array_filter(
+            $this->photos->findPubliees(self::MUR_TUILES),
+            fn (Photo $photo): bool => null !== $this->vignettes->url($photo->getFichier(), 'petite'),
+        ));
+        if (\count($photos) < self::MUR_MINIMUM) {
+            return [];
+        }
+        $mur = $photos;
+        while (\count($mur) < self::MUR_TUILES) {
+            $mur = [...$mur, ...$photos];
+        }
+
+        return \array_slice($mur, 0, self::MUR_TUILES);
     }
 
     #[Route('/prestations', name: 'app_prestations', methods: ['GET'])]

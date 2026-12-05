@@ -2,7 +2,7 @@
 
 <article {{ attributes.defaults({class: 'carte-prestation' ~ (photos is empty ? '' : ' carte-prestation--photo')}) }}>
     {% if photos is not empty %}
-        <img class="carte-prestation__photo" src="{{ asset('uploads/galerie/' ~ (photos|first).fichier) }}"
+        <img class="carte-prestation__photo" src="{{ asset(photo_web(photos|first)) }}"
              alt="{{ (photos|first).legende }}" width="600" height="400" loading="lazy" decoding="async">
     {% endif %}
     <{{ titre }} class="carte-prestation__nom"><a href="{{ path('app_prestation', {slug: prestation.slug}) }}">{{ prestation.nom }}</a></{{ titre }}>

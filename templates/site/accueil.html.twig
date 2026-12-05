@@ -13,7 +13,24 @@
 {% endblock %}
 
 {% block contenu %}
-    <section class="accroche">
+    {% set creneau = prochain_creneau() %}
+    {% if creneau %}
+        {% set jour_creneau = creneau|date('Y-m-d') == 'now'|date('Y-m-d') ? 'aujourd\'hui' : (creneau|date('Y-m-d') == '+1 day'|date('Y-m-d') ? 'demain' : creneau|date_fr('EEE d MMM')) %}
+    {% endif %}
+    <section class="accroche{{ mur is not empty ? ' accroche--3d' }}" data-controller="accueil-3d">
+        {% if mur is not empty %}
+            {# Mur de réalisations en perspective : miniatures WebP (~7 Ko), animation CSS seule, décoratif. #}
+            <div class="fond3d" aria-hidden="true" data-accueil-3d-target="fond">
+                <div class="fond3d__plan">
+                    <div class="fond3d__piste">
+                        {% for photo in mur|merge(mur) %}
+                            <img class="fond3d__vignette" src="{{ asset(vignette(photo, 'petite')) }}" alt="" width="320" height="320" decoding="async" fetchpriority="low">
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <a class="accroche__galerie" href="{{ path('app_galerie') }}">Voir toutes mes réalisations →</a>
+        {% endif %}
         <div class="conteneur accroche__grille">
             <div class="accroche__texte">
                 <p class="surtitre">{{ salon.nom }}</p>
@@ -23,10 +40,14 @@
                     Pose gel, semi-permanent, nail art : je prends le temps de chaque cliente,
                     dans mon salon, avec des produits de qualité et une hygiène irréprochable.
                 </p>
+                {% if creneau %}
+                    <a class="accroche__creneau" href="{{ path('app_reservation') }}">Prochain créneau libre : <strong>{{ jour_creneau }} · {{ creneau|heure }}</strong></a>
+                {% endif %}
                 <div class="accroche__actions">
                     <a class="bouton" href="{{ path('app_reservation') }}">Réserver un rendez-vous</a>
                     <a class="bouton bouton--secondaire" href="{{ path('app_prestations') }}">Voir les prestations</a>
                 </div>
+                <p class="accroche__reassurance">Réponse en général sous 24 h{% if annulation_heures > 0 %} · annulation gratuite jusqu'à {{ annulation_heures }} h avant{% endif %}</p>
                 {% set programme = programme_vie() %}
                 {% if programme %}
                     <a class="accroche__vie" href="#reduction-a-vie" data-mesure-clic="clic_reduction_vie" data-mesure-origine="accroche">
@@ -36,8 +57,23 @@
                 {% endif %}
             </div>
             {% if photos is not empty %}
-                <img class="accroche__photo" src="{{ asset('uploads/galerie/' ~ photos|first.fichier) }}"
-                     alt="{{ photos|first.legende }}" width="600" height="750" fetchpriority="high">
+                {% set photo_entete = photos|first %}
+                <div class="vitrine" data-accueil-3d-target="vitrine">
+                    <div class="vitrine__carte">
+                        <picture>
+                            {% if mur is not empty and vignette(photo_entete, 'petite') %}
+                                {# Téléphone : la grande photo est masquée (le mur la remplace) ; on ne télécharge que sa miniature, déjà dans le mur. #}
+                                <source media="(max-width: 47.99rem)" srcset="{{ asset(vignette(photo_entete, 'petite')) }}">
+                            {% endif %}
+                            <img class="accroche__photo" src="{{ asset(photo_web(photo_entete)) }}"
+                                 alt="{{ photo_entete.legende }}" width="600" height="750" fetchpriority="high">
+                        </picture>
+                        <span class="vitrine__brillance" aria-hidden="true"></span>
+                        {% if creneau %}
+                            <a class="vitrine__puce vitrine__puce--creneau" href="{{ path('app_reservation') }}" tabindex="-1" aria-hidden="true">Prochain créneau libre <strong>{{ jour_creneau }} · {{ creneau|heure }}</strong></a>
+                        {% endif %}
+                    </div>
+                </div>
             {% endif %}
         </div>
     </section>
@@ -92,7 +128,7 @@
                         <li>
                             <a class="inspiration" href="{{ path('app_galerie_theme', {slug: inspiration.slug}) }}">
                                 {% if couverture %}
-                                    <img src="{{ asset('uploads/galerie/' ~ couverture.fichier) }}" alt=""
+                                    <img src="{{ asset(photo_web(couverture)) }}" alt=""
                                          width="400" height="400" loading="lazy" decoding="async">
                                 {% endif %}
                                 <span class="inspiration__nom">{{ inspiration.nom }}</span>

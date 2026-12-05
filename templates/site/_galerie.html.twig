@@ -2,7 +2,7 @@
     {% for photo in photos %}
         <li class="galerie__item">
             <figure>
-                <img src="{{ asset('uploads/galerie/' ~ photo.fichier) }}" alt="{{ photo.legende }}"
+                <img src="{{ asset(photo_web(photo)) }}" alt="{{ photo.legende }}"
                      width="600" height="600" loading="lazy" decoding="async">
                 <figcaption>{{ photo.legende }}</figcaption>
             </figure>

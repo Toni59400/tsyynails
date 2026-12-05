@@ -10,6 +10,9 @@ use App\Entity\Indisponibilite;
 use App\Repository\EvenementRepository;
 use App\Repository\HoraireOuvertureRepository;
 use App\Repository\IndisponibiliteRepository;
+use App\Repository\PrestationRepository;
+use App\Service\Fidelite\ProgrammeFidelite;
+use App\Service\Planning\CalculateurCreneaux;
 use Psr\Clock\ClockInterface;
 use Twig\Attribute\AsTwigFunction;
 
@@ -22,8 +25,37 @@ final class PlanningExtension
         private readonly HoraireOuvertureRepository $horaires,
         private readonly IndisponibiliteRepository $indisponibilites,
         private readonly EvenementRepository $evenements,
+        private readonly PrestationRepository $prestations,
+        private readonly CalculateurCreneaux $calculateur,
         private readonly ClockInterface $clock,
     ) {
+    }
+
+    /**
+     * Premier créneau libre pour la prestation la plus courte (pastille « Prochain créneau libre » de l'accueil) :
+     * mêmes règles que la réservation en ligne (horaires, congés, délai minimal, horizon standard). Null si complet.
+     */
+    #[AsTwigFunction('prochain_creneau')]
+    public function prochainCreneau(): ?\DateTimeImmutable
+    {
+        $plusCourte = null;
+        foreach ($this->prestations->findActives() as $prestation) {
+            if (null === $plusCourte || $prestation->getDureeMinutes() < $plusCourte->getDureeMinutes()) {
+                $plusCourte = $prestation;
+            }
+        }
+        if (null === $plusCourte) {
+            return null;
+        }
+
+        $creneaux = $this->calculateur->creneauxParJour($plusCourte, $this->clock->now(), ProgrammeFidelite::HORIZON_STANDARD_JOURS);
+        foreach ($creneaux as $duJour) {
+            if ([] !== $duJour) {
+                return $duJour[0];
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -37,7 +37,7 @@
                 <p class="page__note">Acompte de {{ acompte_pourcentage }} % bloqué à la réservation, débité seulement si je valide votre rendez-vous.</p>
             </div>
             {% if photos is not empty %}
-                <img class="prestation-entete__photo" src="{{ asset('uploads/galerie/' ~ (photos|first).fichier) }}"
+                <img class="prestation-entete__photo" src="{{ asset(photo_web(photos|first)) }}"
                      alt="{{ (photos|first).legende }}" width="600" height="600" fetchpriority="high">
             {% endif %}
         </div>

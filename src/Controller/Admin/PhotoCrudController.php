@@ -7,6 +7,7 @@ namespace App\Controller\Admin;
 use App\Entity\Photo;
 use App\Service\Media\ImportPhotos;
 use App\Service\Media\OptimiseurPhoto;
+use App\Service\Media\Vignettes;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -32,8 +33,10 @@ final class PhotoCrudController extends AbstractCrudController
     /** Relatif au dossier du projet, identique au paramètre app.dossier_galerie. */
     public const DOSSIER_UPLOAD = 'public/uploads/galerie';
 
-    public function __construct(private readonly OptimiseurPhoto $optimiseur)
-    {
+    public function __construct(
+        private readonly OptimiseurPhoto $optimiseur,
+        private readonly Vignettes $vignettes,
+    ) {
     }
 
     public static function getEntityFqcn(): string
@@ -116,5 +119,7 @@ final class PhotoCrudController extends AbstractCrudController
 
             throw $erreur;
         }
+        // Versions légères pour l'affichage (accueil, galerie) ; sans elles, l'original est servi.
+        $this->vignettes->generer($destination->getFilename());
     }
 }

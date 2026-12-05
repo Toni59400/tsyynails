@@ -31,7 +31,7 @@
                     <p class="page__intro">{% block chapeau %}{{ description }}{% endblock %}</p>
                 </div>
                 {% if photos is not empty %}
-                    <img class="article__photo" src="{{ asset('uploads/galerie/' ~ (photos|first).fichier) }}"
+                    <img class="article__photo" src="{{ asset(photo_web(photos|first)) }}"
                          alt="{{ (photos|first).legende }}" width="600" height="600" fetchpriority="high">
                 {% endif %}
             </header>

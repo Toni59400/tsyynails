@@ -27,6 +27,7 @@ final class ImportPhotos
     public function __construct(
         private readonly ValidatorInterface $validator,
         private readonly OptimiseurPhoto $optimiseur,
+        private readonly Vignettes $vignettes,
         private readonly PhotoRepository $photos,
         private readonly EntityManagerInterface $entityManager,
         #[Autowire('%app.dossier_galerie%')] private readonly string $dossier,
@@ -66,6 +67,7 @@ final class ImportPhotos
 
             throw new \InvalidArgumentException('Image illisible ou abîmée.', previous: $erreur);
         }
+        $this->vignettes->generer($nom);
 
         $photo = (new Photo($nom, mb_substr(trim($legende), 0, 255)))
             ->setPrestation($prestation)
